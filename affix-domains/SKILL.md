@@ -64,6 +64,8 @@ description: Attach popular brand prefixes/suffixes to a seed word and check ava
 
    Work in rank order, highest first. A dozen page loads is fine; sixty is not. When the UNKNOWN set is large, resolve the shortlist and say which names were left.
 
+   **The GitHub and X columns read `OWNED` too**, from the digital-assets tracker (`~/coding-agent/devops/digital-assets/assets.json`): a candidate that a brand lists under `github` or `x` with status `mine`, compared in lowercase. This is a recorded fact, not a live check, so it is only as fresh as the tracker's last audit. On a host without the file, `sweep.sh` says so on stderr and the names keep `TAKEN`. Skip the handle-variant check in step 5 for an OWNED handle.
+
 4. **Read the GitHub and X columns.** They check the **name**, not the domain — a brand needs its handles as much as the domain: GitHub is where the code will live, X is where it will be announced. For both, only `FREE` is claimable. The GitHub verdicts:
 
    - **`TAKEN`** — users and orgs share **one** namespace, so a name some *person* holds is exactly as gone as one an org holds.

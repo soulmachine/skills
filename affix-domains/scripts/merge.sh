@@ -9,7 +9,8 @@
 #
 # A lane may append re-run lines to its file: a definite verdict replaces an
 # earlier UNKNOWN, an UNKNOWN never replaces a definite verdict, and OWNED (from
-# check_owned.sh, the user's own accounts) replaces anything, TAKEN included.
+# check_owned.sh, the user's own accounts, or from sweep.sh's assets.json lines in
+# github.tsv and x.tsv) replaces anything, TAKEN included.
 set -uo pipefail
 
 d="${1:?usage: merge.sh RUN_DIR}"
@@ -35,7 +36,7 @@ awk -F'\t' '
       }
       for (k in v) {   # OWNED may be a TLD outside the set, so walk the keys
         split(k, kk, SUBSEP)
-        if (kk[1] == nm && v[k] == "OWNED") o = o (o == "" ? "" : " ") kk[2]
+        if (kk[1] == nm && v[k] == "OWNED" && kk[2] != "gh" && kk[2] != "x") o = o (o == "" ? "" : " ") kk[2]
       }
       gh = ((nm, "gh") in v) ? v[nm, "gh"] : "-"
       x  = ((nm, "x")  in v) ? v[nm, "x"]  : "-"

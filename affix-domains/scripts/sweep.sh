@@ -53,4 +53,17 @@ name_lane "$RUN/github.tsv" "$here/check_github.sh" &
 name_lane "$RUN/x.tsv"      "$here/check_x.sh" &
 "$here/check_owned.sh" --stdin < "$RUN/names" > "$RUN/dom-owned.tsv" &
 wait
+
+# The GitHub and X lanes answer "taken", never "taken by you". The digital-assets
+# tracker knows: a candidate it lists as `mine` reads OWNED. Appended last, so
+# merge.sh lets it replace the lane's TAKEN.
+assets="${AFFIX_ASSETS:-$HOME/coding-agent/devops/digital-assets/assets.json}"
+if [[ -r "$assets" ]]; then
+  for k in github x; do
+    jq -r --arg k "$k" '.brands[][$k][]? | select(.status == "mine") | .name | ascii_downcase' "$assets" \
+      | grep -Fxf "$RUN/names" | awk '{ print $0 "\tOWNED" }' >> "$RUN/$k.tsv"
+  done
+else
+  echo "sweep: no $assets, GitHub and X names keep TAKEN" >&2
+fi
 "$here/merge.sh" "$RUN"
