@@ -1037,3 +1037,23 @@ An investigation in the same session corrected a belief formed that night: a `pr
 **Outcome:** applied
 **Ref:** (this commit)
 **Supersedes:** Q98 — the spec mode it tuned no longer exists here.
+
+## Q100 — influencer-audit/new-skill — tradeoff
+
+**Question:** Should influencer-audit be model-invoked or user-invoked, and how should it split?
+**Options considered:** user-invoked, no context load / model-invoked, with one description covering both branches / two skills (claim check, tweet audit)
+**Chosen:** One model-invoked skill with two branches. Branch B's labeling rubric sits in references/labeler-prompt.md, which only that branch loads.
+**Decided-by:** agent
+**Justification:** The user's own prompts ("fact check if this guy predicted correctly", "is he rational and has real trading skills") are the trigger words, so the agent has to reach the skill without being told. The two branches share every X and price gotcha, so a split would duplicate them.
+**Outcome:** assumed
+**Ref:** 889911d
+
+## Q101 — influencer-audit/scoring — deviation
+
+**Question:** Which days feed the random-day baseline, and is a token the author holds promo or analysis?
+**Options considered:** baseline days = all price history / the author's posting period; held-token posts = trade_call or analysis / promo
+**Chosen:** The baseline uses only days inside the posting period, and the report must state that period and its trend. A token the author holds and keeps buying counts as promo.
+**Decided-by:** agent
+**Justification:** On the source session's data, the baseline swung from 43% to 53% depending on the days chosen, while the author's hit rate was 48%. So the period has to match the posting, and the verdict needs a gap of about 10 points. In the session, two labelers filed the same holdings shill differently (trade_call in one chunk, promo in another), so the rubric now settles it.
+**Outcome:** assumed
+**Ref:** (this commit)
