@@ -124,6 +124,7 @@ Verified 2026-08-27, each against a known-taken and a known-free control. The sc
 | `.io` | RDAP | `rdap.identitydigital.services/rdap/domain/` | same host as `.ai`; **not in the IANA bootstrap** |
 | `.app` | RDAP | `pubapi.registry.google/rdap/domain/` | Google Registry; **rate-limited**, see below |
 | `.co` | **WHOIS** | `whois.registry.co` | **No RDAP service exists.** Free ⇔ `DOMAIN NOT FOUND` |
+| `.dev` | RDAP | `pubapi.registry.google/rdap/domain/` | Google Registry, same host **and quota** as `.app`; serial. Outside the escalated set; verified 2026-12-01 against google.dev / agentsyncaroo.dev |
 
 **`.app` rate limiting is a rolling quota, not a concurrency cap.** Dropping to `-P 2` does not help — once the budget is spent, every request 429s regardless of parallelism. The only fix is serial requests plus backoff-and-retry, which is what the script does. Treat `429` as *retry*, never as an answer.
 

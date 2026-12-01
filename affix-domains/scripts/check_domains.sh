@@ -32,13 +32,13 @@ rdap_base() {
     cc)  echo "https://tld-rdap.verisign.com/cc/v1/domain/" ;;
     org) echo "https://rdap.publicinterestregistry.org/rdap/domain/" ;;
     ai|io) echo "https://rdap.identitydigital.services/rdap/domain/" ;;
-    app) echo "https://pubapi.registry.google/rdap/domain/" ;;
+    app|dev) echo "https://pubapi.registry.google/rdap/domain/" ;;
     co)  echo "" ;;   # no RDAP service exists — WHOIS only
     *)   echo "" ;;
   esac
 }
-# Google's .app budget is a rolling quota, not a concurrency cap: go serial.
-par_for() { case "$1" in app) echo 1 ;; co) echo 2 ;; ai|io) echo 6 ;; *) echo 8 ;; esac; }
+# Google's .app/.dev budget (one host) is a rolling quota, not a concurrency cap: go serial.
+par_for() { case "$1" in app|dev) echo 1 ;; co) echo 2 ;; ai|io) echo 6 ;; *) echo 8 ;; esac; }
 
 check_rdap() {   # $1=domain $2=base
   local code
