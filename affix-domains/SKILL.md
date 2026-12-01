@@ -130,6 +130,12 @@ Verified 2026-08-27, each against a known-taken and a known-free control. The sc
 
 **`.ai` and `.io` share one host, and so share one quota.** `rdap.identitydigital.services` serves both at `-P 6`, so an escalated sweep hits it with twice the requests of any other host and can exhaust it late in the run — observed 2026-09-16 on a 67-name sweep, where the last 13 `.io` lookups all came back UNKNOWN while `.com` and `.cc` were clean. Once it is tripped the block is **long** — measured at over 150s of cumulative backoff on a single name without clearing, so neither the script's 4-attempt loop nor a hand-rolled serial retry with 10s-and-up sleeps will outlast it inside a session. Do not grind: a full serial retry of 13 names costs ~30 minutes and can still return all UNKNOWN. Hand those lookups to step 3b, the Cloudflare page in a real browser, which does not share the registry's quota. Spending the quota more slowly does not buy more of it. **A block of UNKNOWNs confined to one TLD is a quota symptom, not a registry answer** — never let it reach the user as availability, in either direction.
 
+### Registry FREE is not "buyable": premium and reserved names
+
+An RDAP 404 means "not registered", nothing more. A registry also holds back premium and reserved names, and those answer 404 too. Measured 2026-12-01 on `.dev`: 286 common English words of 1–4 letters came back 404 from Google RDAP. `cf registrar registrations check <up to 20 domains>` (read-only, authoritative) called 273 of them `domain_premium` and 2 `domain_unavailable`. Only 11 were standard-price (`registrable: true`). Short dictionary words on Google TLDs are mostly premium.
+
+So before you report a short or dictionary-word FREE as winnable, run it through `cf registrar registrations check` and report `premium` as its own verdict. The public search page in step 3b is not a substitute here. On the same day it showed `Buy now` at the standard price for `he.dev`, `ly.dev`, `agar.dev` and `peso.dev`, all of which the API called premium.
+
 ### Cloudflare public search (browser fallback)
 
 Verified 2026-10-28 in Ego Lite against `x.com` (Unavailable), `agentsyncaroo.com` (Buy now, $10.46) and `agentsyncaroo` on the other six sellable TLDs (Buy now on each); `.cc` answered `Search is unavailable` on both a free and a taken name. It is Cloudflare Registrar's own availability data, with no login, so it is a fair second opinion when a registry endpoint above is blocked. It never replaces the scripts: it resolves an UNKNOWN only, and a registry FREE or TAKEN stands.
