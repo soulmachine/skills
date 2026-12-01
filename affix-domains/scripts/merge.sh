@@ -26,10 +26,10 @@ awk -F'\t' '
     if (!(k in v) || (v[k] != "OWNED" && $2 != "UNKNOWN")) v[k] = $2
   }
   END {
-    split("com ai io app co net org cc", pref, " ")
+    np = split("com ai io app co net org cc dev", pref, " ")
     for (j = 1; j <= n; j++) {
       nm = order[j]; f = ""; o = ""; u = ""
-      for (t = 1; t <= 8; t++) {
+      for (t = 1; t <= np; t++) {
         s = v[nm, pref[t]]
         if (s == "FREE")    f = f (f == "" ? "" : " ") pref[t]
         if (s == "UNKNOWN") u = u (u == "" ? "" : " ") pref[t]
