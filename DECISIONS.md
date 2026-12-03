@@ -1057,3 +1057,43 @@ An investigation in the same session corrected a belief formed that night: a `pr
 **Justification:** On the source session's data, the baseline swung from 43% to 53% depending on the days chosen, while the author's hit rate was 48%. So the period has to match the posting, and the verdict needs a gap of about 10 points. In the session, two labelers filed the same holdings shill differently (trade_call in one chunk, promo in another), so the rubric now settles it.
 **Outcome:** assumed
 **Ref:** (this commit)
+
+## Q102 — affix-domains/radar-affixes — deviation
+
+**Question:** Where does radar_affixes.py get the top-domain list, given that the user named the Radar page's CSV attachment URL?
+**Options considered:** the page URL by curl / the page URL in a real browser / the Radar datasets API (`/radar/datasets/ranking_top_<N>`) with CLOUDFLARE_API_TOKEN
+**Chosen:** The Radar datasets API, with an error message when the token is missing.
+**Decided-by:** human
+**Justification:** A curl of the attachment URL got HTTP 403 and a bot-challenge page on 2026-12-03. The API returned the same `domain` CSV for every bucket from 200 to 1M with the token already on the host. The user accepted this in the grilling session.
+**Outcome:** applied
+**Ref:** (this commit)
+
+## Q103 — affix-domains/radar-affixes — tradeoff
+
+**Question:** What does "weighted reference count" weight by, when the Radar buckets list domains alphabetically with no rank?
+**Options considered:** tier weight from nested buckets / uniform count / the reference file's 2×/1× hot-tier scheme
+**Chosen:** Each domain weighs 1 + log2(N / the smallest bucket that contains it). The script downloads every bucket from 200 up to N.
+**Decided-by:** human
+**Justification:** Bucket membership is the only rank signal in the data: the rows inside one bucket are in alphabetical order. The extra downloads are small next to bucket N.
+**Outcome:** applied
+**Ref:** (this commit)
+
+## Q104 — affix-domains/radar-affixes — tradeoff
+
+**Question:** How does the script find a prefix or suffix inside a label with no marked boundary?
+**Options considered:** match the SKILL.md catalogs only / stem-anchored discovery / raw leading and trailing n-grams
+**Chosen:** Stem-anchored discovery. A hyphen splits a label directly. Otherwise the label is split where the stem side (3 or more letters) is a /usr/share/dict/words word or another label in the list. Prefixes are 2–8 characters and suffixes 1–8, so that `-o` and `-a` from the catalog can appear. Catalog affixes are flagged with `in_catalog`, which is read from SKILL.md each time the script runs.
+**Decided-by:** human
+**Justification:** Catalog matching cannot find new affixes, and raw n-grams are mostly noise. The macOS dictionary lacks `labs` and `ify`, so the split anchors on the stem, not on the affix. The cost is noise from splits such as `-s` and `-e`; the SKILL.md paragraph says so.
+**Outcome:** applied
+**Ref:** (this commit)
+
+## Q105 — affix-domains/radar-affixes — gate-resolution
+
+**Question:** Do domains that share a first label (google.com, google.cn and the other google.<cc> domains) count once or once per domain?
+**Options considered:** once per domain / once per label, at its heaviest domain's weight
+**Chosen:** Once per label, at its heaviest domain's weight.
+**Decided-by:** agent
+**Justification:** The grilled design said "a label counts once per affix". The first real 10k run counted per domain, and about 199 google.<cc> rows put `go-` at #1 and `-gle` at #2. With one count per label, the top rows are brand patterns (`ad-`, `my-`, `-cdn`, `-api`).
+**Outcome:** applied
+**Ref:** (this commit)
