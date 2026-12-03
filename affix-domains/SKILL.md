@@ -254,30 +254,59 @@ naming. Known gap: a company counts under its listed website only (Alphabet as `
 | 4 | live- | Newness & openness | 2 | real-time (LiveChat) |
 | 5 | agent- | AI & agents | 2 | autonomous doer (Agentforce) |
 | 6 | ai- | AI & agents | 3 | AI-native signal (AI21) |
-| 7 | up- | Scale & depth | 1 | rising (Upwork) |
-| 8 | hey- | Call-to-action | 1 | friendly hail (HeyGen, heylinger.com) |
-| 9 | chat- | AI & agents | 1 | conversational (ChatGPT) |
-| 10 | the- | Possessive | 1 | definitive (TheVerge) |
-| 11 | go- | Call-to-action | 0 | momentum (GoDaddy, GoPro) |
-| 12 | fast- | Speed & ease | 0 | velocity (Fastly) |
-| 13 | get- | Call-to-action | 0 | grab it (GetResponse) |
-| 14 | next- | Newness & openness | 0 | successor (NextDoor) |
-| 15 | quick- | Speed & ease | 0 | instant (QuickBooks) |
-| 16 | smart- | Speed & ease | 0 | intelligent (SmartThings) |
-| 17 | my- | Possessive | 0 | personal (MySpace, MyFitnessPal) |
-| 18 | easy- | Speed & ease | 0 | frictionless (EasyJet) |
-| 19 | ever- | Scale & depth | 0 | permanence (Evernote) |
-| 20 | real- | Newness & openness | 0 | authentic (RealPage) |
-| 21 | neo- | Newness & openness | 0 | new wave (Neobank) |
-| 22 | hyper- | Scale & depth | 0 | past the limit (Hyperloop, Hyperscience) |
-| 23 | use- | Call-to-action | 0 | utility (Usebutton) |
-| 24 | try- | Call-to-action | 0 | low-commitment invite |
-| 25 | ultra- | Scale & depth | 0 | extreme |
-| 26 | meta- | Newness & openness | 0 | beyond (Meta) |
-| 27 | meet- | Call-to-action | 0 | introduction (MeetUp-style) |
-| 28 | agentic- | AI & agents | 0 | agent-native workflows (agentic AI wave) |
-| 29 | join- | Call-to-action | 0 | community invite |
-| 30 | every- | Scale & depth | 0 | universality (Everlane-like) |
+| 7 | stack- | Tech & dev | 2 | dev stack (StackBlitz, StackOne, Stack Overflow) |
+| 8 | up- | Scale & depth | 1 | rising (Upwork) |
+| 9 | net- | Tech & dev | 1 | network-native (Netlify, Netflix) |
+| 10 | hey- | Call-to-action | 1 | friendly hail (HeyGen, heylinger.com) |
+| 11 | chat- | AI & agents | 1 | conversational (ChatGPT) |
+| 12 | the- | Possessive | 1 | definitive (TheVerge) |
+| 13 | go- | Call-to-action | 0 | momentum (GoDaddy, GoPro) |
+| 14 | fast- | Speed & ease | 0 | velocity (Fastly) |
+| 15 | cloud- | Tech & dev | 0 | hosted, scalable (Cloudflare) |
+| 16 | insta- | Speed & ease | 0 | instant (Instagram, Instacart) |
+| 17 | code- | Tech & dev | 1 | developer tool (CodeRabbit, Codecademy) |
+| 18 | poly- | Scale & depth | 1 | many-sided (Polymarket, PolyBuzz) |
+| 19 | get- | Call-to-action | 0 | grab it (GetResponse) |
+| 20 | next- | Newness & openness | 0 | successor (NextDoor) |
+| 21 | quick- | Speed & ease | 0 | instant (QuickBooks) |
+| 22 | smart- | Speed & ease | 0 | intelligent (SmartThings) |
+| 23 | my- | Possessive | 0 | personal (MySpace, MyFitnessPal) |
+| 24 | easy- | Speed & ease | 0 | frictionless (EasyJet) |
+| 25 | ever- | Scale & depth | 0 | permanence (Evernote) |
+| 26 | real- | Newness & openness | 0 | authentic (RealPage) |
+| 27 | neo- | Newness & openness | 0 | new wave (Neobank) |
+| 28 | hyper- | Scale & depth | 0 | past the limit (Hyperloop, Hyperscience) |
+| 29 | one- | Scale & depth | 0 | all-in-one (OneDrive, OnePlus) |
+| 30 | bit- | Tech & dev | 0 | digital, small unit (Bitly, Bitwarden) |
+| 31 | hello- | Call-to-action | 0 | friendly greeting (HelloFresh, HelloSign) |
+| 32 | snap- | Speed & ease | 0 | instant capture (Snapchat, Snapdragon) |
+| 33 | new- | Newness & openness | 0 | fresh start (New Relic) |
+| 34 | zen- | Mood & values | 0 | calm, simple (Zendesk) |
+| 35 | pay- | Vertical positioning | 0 | payments (PayPal) |
+| 36 | fire- | Mood & values | 0 | energy, ignition (Firebase, Firecrawl) |
+| 37 | you- | Possessive | 1 | user-centered (YouTube, YouCut) |
+| 38 | micro- | Scale & depth | 0 | small and precise (Microsoft, MicroStrategy) |
+| 39 | use- | Call-to-action | 0 | utility (Usebutton) |
+| 40 | try- | Call-to-action | 0 | low-commitment invite |
+| 41 | ultra- | Scale & depth | 0 | extreme |
+| 42 | meta- | Newness & openness | 0 | beyond (Meta) |
+| 43 | coin- | Vertical positioning | 0 | crypto, money (Coinbase) |
+| 44 | mail- | Vertical positioning | 0 | messaging (Mailchimp) |
+| 45 | true- | Newness & openness | 0 | trustworthy (TrueCar) |
+| 46 | hub- | Tool & hub | 0 | central place (HubSpot) |
+| 47 | first- | Newness & openness | 0 | first mover (Firstbase, First Republic) |
+| 48 | git- | Tech & dev | 0 | developer-native (GitHub, GitLab) |
+| 49 | green- | Mood & values | 0 | sustainable, growing (Greenhouse) |
+| 50 | type- | Tech & dev | 0 | writing, forms (Typeform) |
+| 51 | meet- | Call-to-action | 0 | introduction (MeetUp-style) |
+| 52 | agentic- | AI & agents | 0 | agent-native workflows (agentic AI wave) |
+| 53 | join- | Call-to-action | 0 | community invite |
+| 54 | hot- | Newness & openness | 0 | trending (Hotjar, Hotmail) |
+| 55 | word- | Vertical positioning | 0 | writing, language (WordPress) |
+| 56 | trip- | Vertical positioning | 0 | travel (Tripadvisor) |
+| 57 | sound- | Vertical positioning | 0 | audio (SoundCloud) |
+| 58 | hash- | Tech & dev | 0 | crypto, infrastructure (HashiCorp) |
+| 59 | every- | Scale & depth | 0 | universality (Everlane-like) |
 
 ## Suffix catalog — ranked
 
@@ -319,15 +348,16 @@ naming. Known gap: a company counts under its listed website only (Alphabet as `
 | 34 | -token | Vertical positioning | 0 | AI-era unit of usage (LLM tokens) |
 | 35 | -mail | Vertical positioning | 0 | mailbox/messaging (Gmail, Fastmail, Protonmail) |
 | 36 | -agent | AI & agents | 0 | autonomous actor, the AI-agent wave (Superagent) |
-| 37 | -ex | Vowel endings | 0 | sharp, techy (FedEx) |
-| 38 | -y | Short & modern | 0 | cute, casual (Etsy) |
-| 39 | -ate | Verbifier | 0 | automate/activate (Automate) |
-| 40 | -x | Short & modern | 0 | edgy, techy (Codex) |
-| 41 | -inbox | Vertical positioning | 0 | the place messages land (Inbox by Gmail, Superhuman inbox) |
-| 42 | -email | Vertical positioning | 0 | literal email product (Hey email) |
-| 43 | -zilla | Stylized & meme | 0 | monster-big (Mozilla) |
-| 44 | -oo | Vowel endings | 0 | round, cute (Yahoo) |
-| 45 | -aroo | Stylized & meme | 0 | bouncy-cute (Kangaroo) |
+| 37 | -bank | Vertical positioning | 0 | finance, trust (SoftBank, Scotiabank) |
+| 38 | -ex | Vowel endings | 0 | sharp, techy (FedEx) |
+| 39 | -y | Short & modern | 0 | cute, casual (Etsy) |
+| 40 | -ate | Verbifier | 0 | automate/activate (Automate) |
+| 41 | -x | Short & modern | 0 | edgy, techy (Codex) |
+| 42 | -inbox | Vertical positioning | 0 | the place messages land (Inbox by Gmail, Superhuman inbox) |
+| 43 | -email | Vertical positioning | 0 | literal email product (Hey email) |
+| 44 | -zilla | Stylized & meme | 0 | monster-big (Mozilla) |
+| 45 | -oo | Vowel endings | 0 | round, cute (Yahoo) |
+| 46 | -aroo | Stylized & meme | 0 | bouncy-cute (Kangaroo) |
 
 ## Rules
 

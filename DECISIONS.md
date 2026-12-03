@@ -1191,3 +1191,13 @@ An investigation in the same session corrected a belief formed that night: a `pr
 **Justification:** By value alone, Hewlett-Packard's stale, larger Wikidata market cap took hp.com from the CSV's current HP Inc. ($28.7B). Ordering by source first applies the same freshness precedence as merge() (Q110) to domains.
 **Outcome:** applied
 **Ref:** (pending)
+
+## Q115 — affix-domains/catalog — gate-resolution
+
+**Question:** How are the 30 user-requested affixes (29 prefixes plus -bank; 21 others already existed) placed in the ranked catalogs?
+**Options considered:** append at the bottom / score each with the snapshot's 2E+F+M and insert at its rank / rank by Radar or company-value evidence
+**Chosen:** 2E+F+M, inserted below existing rows of equal score. E from the 433-company corpus with the original match rule and hand vetting: stack- 3, net- 2, code-, poly-, you- 1, the rest 0 (You.com, Fireworks AI and Newton Research excluded as coincidences). Ties among the new rows go by Radar top-100k rank. Two new prefix categories (Tech & dev, Mood & values); Vertical positioning and Tool & hub reused from the suffixes. hub-, stack- and mail- sit in both catalogs. The reference file records them as post-snapshot bullets, leaving the 2026-08-28 tables frozen.
+**Decided-by:** human
+**Justification:** The catalogs promise rank order by AI-startup evidence, and a sweep that hits a quota loses its lowest-ranked names first, so placement matters; the user approved each mark and rank in the grilling session. The prefix catalog grows from 30 to 59 rows, about 30 more names per seed.
+**Outcome:** applied
+**Ref:** (pending)
