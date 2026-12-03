@@ -1201,3 +1201,23 @@ An investigation in the same session corrected a belief formed that night: a `pr
 **Justification:** The catalogs promise rank order by AI-startup evidence, and a sweep that hits a quota loses its lowest-ranked names first, so placement matters; the user approved each mark and rank in the grilling session. The prefix catalog grows from 30 to 59 rows, about 30 more names per seed.
 **Outcome:** applied
 **Ref:** (pending)
+
+## Q116 — affix-domains/catalog — gate-resolution
+
+**Question:** Where do the second batch of user-picked affixes go (prefixes digital, auto, sky, san, no, uni; suffixes soft, star, one, tek), and with what marks?
+**Options considered:** the Q115 method (2E+F+M, below equal-score rows, Radar tie-break) / append at the bottom
+**Chosen:** The Q115 method. E: sky- 2 (Skydio, hot tier) and -one 2 (StackOne, hot tier); SandboxAQ, Norm AI, Notion and Helicone excluded as coincidences; the rest 0. F·M (agent's marks): sky- 4·3 = 11 (#10); uni-, auto- 4·3 = 7 (#40, #41); digital- 3·3 = 6 (#54); no- 3·2 = 5 (#63); san- 3·1 = 4 (#65, last); -one 4·3 = 11 (#12); -star, -soft 4·3 = 7 (#30, #31); -tek 3·2 = 5 (#47). Every SKILL.md rank cited in the reference file was recomputed from the tables.
+**Decided-by:** agent
+**Justification:** The user chose the affixes; Q115 settled how new rows are scored and placed, so only the F and M marks are new calls. san- and no- score lowest on meaning: as prefixes they read as a saint or honorific and as a negation, and on the company-value list their precision was 0.15 and 0.11 (mostly chance splits such as sandisk, nokia).
+**Outcome:** assumed
+**Ref:** (pending)
+
+## Q117 — affix-domains/catalog — gate-resolution
+
+**Question:** Where does the third batch of user-picked affixes go (prefixes ad, wiki, data, on, free, byte, web; suffixes cloud, pay, tech, chat), and with what marks?
+**Options considered:** the Q115 method (2E+F+M, below equal-score rows, Radar tie-break) / append at the bottom
+**Chosen:** The Q115 method. E: data- 2 (Databricks, hot tier), free- 1 (Freepik), -chat 1 (SpicyChat); Ada, Ona, Onyx and Peregrine Technologies excluded as whole words or a legal-form word; the rest 0. F·M (agent's marks): data- 4·3 = 11 (#11); free- 4·3 = 9 (#14); web-, byte- 4·3 = 7 (#44, #45); ad- 4·2, wiki- 3·3 = 6 (#59, #60); on- 3·2 = 5 (#70); -chat 4·3 = 9 (#18); -cloud 4·4 = 8 (#22); -pay 4·3 = 7 (#34); -tech 4·2 = 6 (#44). Ties go by Radar top-100k rank (web- #19 before byte- #61, ad- #4 before wiki- #12). Every SKILL.md rank cited in the reference file was recomputed from the tables.
+**Decided-by:** agent
+**Justification:** The user chose the affixes; Q115 settled scoring and placement, so only the F and M marks are new calls. ad- and -tech get M 2: both are generic category words (advertising, technology) that say little about a brand. on- gets F 3, M 2: it often reads as the English word (onboard, online).
+**Outcome:** assumed
+**Ref:** (pending)

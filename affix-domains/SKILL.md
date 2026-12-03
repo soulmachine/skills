@@ -257,56 +257,69 @@ naming. Known gap: a company counts under its listed website only (Alphabet as `
 | 7 | stack- | Tech & dev | 2 | dev stack (StackBlitz, StackOne, Stack Overflow) |
 | 8 | up- | Scale & depth | 1 | rising (Upwork) |
 | 9 | net- | Tech & dev | 1 | network-native (Netlify, Netflix) |
-| 10 | hey- | Call-to-action | 1 | friendly hail (HeyGen, heylinger.com) |
-| 11 | chat- | AI & agents | 1 | conversational (ChatGPT) |
-| 12 | the- | Possessive | 1 | definitive (TheVerge) |
-| 13 | go- | Call-to-action | 0 | momentum (GoDaddy, GoPro) |
-| 14 | fast- | Speed & ease | 0 | velocity (Fastly) |
-| 15 | cloud- | Tech & dev | 0 | hosted, scalable (Cloudflare) |
-| 16 | insta- | Speed & ease | 0 | instant (Instagram, Instacart) |
-| 17 | code- | Tech & dev | 1 | developer tool (CodeRabbit, Codecademy) |
-| 18 | poly- | Scale & depth | 1 | many-sided (Polymarket, PolyBuzz) |
-| 19 | get- | Call-to-action | 0 | grab it (GetResponse) |
-| 20 | next- | Newness & openness | 0 | successor (NextDoor) |
-| 21 | quick- | Speed & ease | 0 | instant (QuickBooks) |
-| 22 | smart- | Speed & ease | 0 | intelligent (SmartThings) |
-| 23 | my- | Possessive | 0 | personal (MySpace, MyFitnessPal) |
-| 24 | easy- | Speed & ease | 0 | frictionless (EasyJet) |
-| 25 | ever- | Scale & depth | 0 | permanence (Evernote) |
-| 26 | real- | Newness & openness | 0 | authentic (RealPage) |
-| 27 | neo- | Newness & openness | 0 | new wave (Neobank) |
-| 28 | hyper- | Scale & depth | 0 | past the limit (Hyperloop, Hyperscience) |
-| 29 | one- | Scale & depth | 0 | all-in-one (OneDrive, OnePlus) |
-| 30 | bit- | Tech & dev | 0 | digital, small unit (Bitly, Bitwarden) |
-| 31 | hello- | Call-to-action | 0 | friendly greeting (HelloFresh, HelloSign) |
-| 32 | snap- | Speed & ease | 0 | instant capture (Snapchat, Snapdragon) |
-| 33 | new- | Newness & openness | 0 | fresh start (New Relic) |
-| 34 | zen- | Mood & values | 0 | calm, simple (Zendesk) |
-| 35 | pay- | Vertical positioning | 0 | payments (PayPal) |
-| 36 | fire- | Mood & values | 0 | energy, ignition (Firebase, Firecrawl) |
-| 37 | you- | Possessive | 1 | user-centered (YouTube, YouCut) |
-| 38 | micro- | Scale & depth | 0 | small and precise (Microsoft, MicroStrategy) |
-| 39 | use- | Call-to-action | 0 | utility (Usebutton) |
-| 40 | try- | Call-to-action | 0 | low-commitment invite |
-| 41 | ultra- | Scale & depth | 0 | extreme |
-| 42 | meta- | Newness & openness | 0 | beyond (Meta) |
-| 43 | coin- | Vertical positioning | 0 | crypto, money (Coinbase) |
-| 44 | mail- | Vertical positioning | 0 | messaging (Mailchimp) |
-| 45 | true- | Newness & openness | 0 | trustworthy (TrueCar) |
-| 46 | hub- | Tool & hub | 0 | central place (HubSpot) |
-| 47 | first- | Newness & openness | 0 | first mover (Firstbase, First Republic) |
-| 48 | git- | Tech & dev | 0 | developer-native (GitHub, GitLab) |
-| 49 | green- | Mood & values | 0 | sustainable, growing (Greenhouse) |
-| 50 | type- | Tech & dev | 0 | writing, forms (Typeform) |
-| 51 | meet- | Call-to-action | 0 | introduction (MeetUp-style) |
-| 52 | agentic- | AI & agents | 0 | agent-native workflows (agentic AI wave) |
-| 53 | join- | Call-to-action | 0 | community invite |
-| 54 | hot- | Newness & openness | 0 | trending (Hotjar, Hotmail) |
-| 55 | word- | Vertical positioning | 0 | writing, language (WordPress) |
-| 56 | trip- | Vertical positioning | 0 | travel (Tripadvisor) |
-| 57 | sound- | Vertical positioning | 0 | audio (SoundCloud) |
-| 58 | hash- | Tech & dev | 0 | crypto, infrastructure (HashiCorp) |
-| 59 | every- | Scale & depth | 0 | universality (Everlane-like) |
+| 10 | sky- | Scale & depth | 1 | aspiration, open air (Skydio, Skyscanner) |
+| 11 | data- | Tech & dev | 1 | data-driven (Databricks, Datadog) |
+| 12 | hey- | Call-to-action | 1 | friendly hail (HeyGen, heylinger.com) |
+| 13 | chat- | AI & agents | 1 | conversational (ChatGPT) |
+| 14 | free- | Newness & openness | 1 | no cost, unbound (Freepik, Freelancer) |
+| 15 | the- | Possessive | 1 | definitive (TheVerge) |
+| 16 | go- | Call-to-action | 0 | momentum (GoDaddy, GoPro) |
+| 17 | fast- | Speed & ease | 0 | velocity (Fastly) |
+| 18 | cloud- | Tech & dev | 0 | hosted, scalable (Cloudflare) |
+| 19 | insta- | Speed & ease | 0 | instant (Instagram, Instacart) |
+| 20 | code- | Tech & dev | 1 | developer tool (CodeRabbit, Codecademy) |
+| 21 | poly- | Scale & depth | 1 | many-sided (Polymarket, PolyBuzz) |
+| 22 | get- | Call-to-action | 0 | grab it (GetResponse) |
+| 23 | next- | Newness & openness | 0 | successor (NextDoor) |
+| 24 | quick- | Speed & ease | 0 | instant (QuickBooks) |
+| 25 | smart- | Speed & ease | 0 | intelligent (SmartThings) |
+| 26 | my- | Possessive | 0 | personal (MySpace, MyFitnessPal) |
+| 27 | easy- | Speed & ease | 0 | frictionless (EasyJet) |
+| 28 | ever- | Scale & depth | 0 | permanence (Evernote) |
+| 29 | real- | Newness & openness | 0 | authentic (RealPage) |
+| 30 | neo- | Newness & openness | 0 | new wave (Neobank) |
+| 31 | hyper- | Scale & depth | 0 | past the limit (Hyperloop, Hyperscience) |
+| 32 | one- | Scale & depth | 0 | all-in-one (OneDrive, OnePlus) |
+| 33 | bit- | Tech & dev | 0 | digital, small unit (Bitly, Bitwarden) |
+| 34 | hello- | Call-to-action | 0 | friendly greeting (HelloFresh, HelloSign) |
+| 35 | snap- | Speed & ease | 0 | instant capture (Snapchat, Snapdragon) |
+| 36 | new- | Newness & openness | 0 | fresh start (New Relic) |
+| 37 | zen- | Mood & values | 0 | calm, simple (Zendesk) |
+| 38 | pay- | Vertical positioning | 0 | payments (PayPal) |
+| 39 | fire- | Mood & values | 0 | energy, ignition (Firebase, Firecrawl) |
+| 40 | you- | Possessive | 1 | user-centered (YouTube, YouCut) |
+| 41 | micro- | Scale & depth | 0 | small and precise (Microsoft, MicroStrategy) |
+| 42 | uni- | Scale & depth | 0 | unified, universal (Unilever, Uniswap) |
+| 43 | auto- | Speed & ease | 0 | automatic (Autodesk, AutoZone) |
+| 44 | web- | Tech & dev | 0 | web-native (Webflow, WebMD) |
+| 45 | byte- | Tech & dev | 0 | digital, small unit (ByteDance) |
+| 46 | use- | Call-to-action | 0 | utility (Usebutton) |
+| 47 | try- | Call-to-action | 0 | low-commitment invite |
+| 48 | ultra- | Scale & depth | 0 | extreme |
+| 49 | meta- | Newness & openness | 0 | beyond (Meta) |
+| 50 | coin- | Vertical positioning | 0 | crypto, money (Coinbase) |
+| 51 | mail- | Vertical positioning | 0 | messaging (Mailchimp) |
+| 52 | true- | Newness & openness | 0 | trustworthy (TrueCar) |
+| 53 | hub- | Tool & hub | 0 | central place (HubSpot) |
+| 54 | first- | Newness & openness | 0 | first mover (Firstbase, First Republic) |
+| 55 | git- | Tech & dev | 0 | developer-native (GitHub, GitLab) |
+| 56 | green- | Mood & values | 0 | sustainable, growing (Greenhouse) |
+| 57 | type- | Tech & dev | 0 | writing, forms (Typeform) |
+| 58 | digital- | Tech & dev | 0 | digital-first (DigitalOcean) |
+| 59 | ad- | Vertical positioning | 0 | advertising (AdGuard, AdRoll) |
+| 60 | wiki- | Tool & hub | 0 | shared knowledge (Wikipedia, WikiHow) |
+| 61 | meet- | Call-to-action | 0 | introduction (MeetUp-style) |
+| 62 | agentic- | AI & agents | 0 | agent-native workflows (agentic AI wave) |
+| 63 | join- | Call-to-action | 0 | community invite |
+| 64 | hot- | Newness & openness | 0 | trending (Hotjar, Hotmail) |
+| 65 | word- | Vertical positioning | 0 | writing, language (WordPress) |
+| 66 | trip- | Vertical positioning | 0 | travel (Tripadvisor) |
+| 67 | sound- | Vertical positioning | 0 | audio (SoundCloud) |
+| 68 | hash- | Tech & dev | 0 | crypto, infrastructure (HashiCorp) |
+| 69 | no- | Tech & dev | 0 | no-code, without friction (NoSQL) |
+| 70 | on- | Call-to-action | 0 | switched on, ready (OnlyFans, Onfido) |
+| 71 | every- | Scale & depth | 0 | universality (Everlane-like) |
+| 72 | san- | Mood & values | 0 | honorific or saint (SanDisk) |
 
 ## Suffix catalog — ranked
 
@@ -323,41 +336,49 @@ naming. Known gap: a company counts under its listed website only (Alphabet as `
 | 9 | -us | Vowel endings | 4 | Latin gravitas (Prius) |
 | 10 | -ify | Verbifier | 1 | turns the word into a service (Spotify, Shopify) |
 | 11 | -kit | Tool & hub | 1 | toolkit (ConvertKit) |
-| 12 | -bot | Companion | 1 | automated agent |
-| 13 | -router | Tool & hub | 1 | traffic director, AI gateway (OpenRouter) |
-| 14 | -ora | Vowel endings | 1 | elegant Latin (Pandora) |
-| 15 | -cast | Vertical positioning | 1 | media/broadcast (Podcast) |
-| 16 | -verse | Stylized & meme | 1 | a whole universe (metaverse) |
-| 17 | -app | Vertical positioning | 1 | application (Cash App) |
-| 18 | -hub | Tool & hub | 0 | gathering point (GitHub) |
-| 19 | -stack | Tool & hub | 0 | tech stack (Substack) |
-| 20 | -or | Doer | 1 | mechanical (Vector) |
-| 21 | -ee | Vowel endings | 1 | soft (Renee-like) |
-| 22 | -box | Tool & hub | 0 | packaged tool (Dropbox) |
-| 23 | -mate | Companion | 0 | sidekick (Mailmate) |
-| 24 | -works | Tool & hub | 0 | workshop (SolidWorks) |
-| 25 | -pal | Companion | 0 | trusted friend (PayPal) |
-| 26 | -pad | Tool & hub | 0 | workspace (Launchpad) |
-| 27 | -ize | Verbifier | 0 | systematize (Rentalize) |
-| 28 | -ist | Doer | 0 | specialist (Stylist) |
-| 29 | -space | Tool & hub | 0 | room to work (Squarespace) |
-| 30 | -buddy | Companion | 0 | friendly helper (GasBuddy) |
-| 31 | -ix | Vowel endings | 0 | techy (Netflix) |
-| 32 | -matic | Stylized & meme | 0 | machine-magic (Instamatic) |
-| 33 | -bay | Vertical positioning | 0 | marketplace (eBay) |
-| 34 | -token | Vertical positioning | 0 | AI-era unit of usage (LLM tokens) |
-| 35 | -mail | Vertical positioning | 0 | mailbox/messaging (Gmail, Fastmail, Protonmail) |
-| 36 | -agent | AI & agents | 0 | autonomous actor, the AI-agent wave (Superagent) |
-| 37 | -bank | Vertical positioning | 0 | finance, trust (SoftBank, Scotiabank) |
-| 38 | -ex | Vowel endings | 0 | sharp, techy (FedEx) |
-| 39 | -y | Short & modern | 0 | cute, casual (Etsy) |
-| 40 | -ate | Verbifier | 0 | automate/activate (Automate) |
-| 41 | -x | Short & modern | 0 | edgy, techy (Codex) |
-| 42 | -inbox | Vertical positioning | 0 | the place messages land (Inbox by Gmail, Superhuman inbox) |
-| 43 | -email | Vertical positioning | 0 | literal email product (Hey email) |
-| 44 | -zilla | Stylized & meme | 0 | monster-big (Mozilla) |
-| 45 | -oo | Vowel endings | 0 | round, cute (Yahoo) |
-| 46 | -aroo | Stylized & meme | 0 | bouncy-cute (Kangaroo) |
+| 12 | -one | Short & modern | 1 | the single one, unity (StackOne, Capital One) |
+| 13 | -bot | Companion | 1 | automated agent |
+| 14 | -router | Tool & hub | 1 | traffic director, AI gateway (OpenRouter) |
+| 15 | -ora | Vowel endings | 1 | elegant Latin (Pandora) |
+| 16 | -cast | Vertical positioning | 1 | media/broadcast (Podcast) |
+| 17 | -verse | Stylized & meme | 1 | a whole universe (metaverse) |
+| 18 | -chat | Vertical positioning | 1 | conversation (Snapchat, SpicyChat) |
+| 19 | -app | Vertical positioning | 1 | application (Cash App) |
+| 20 | -hub | Tool & hub | 0 | gathering point (GitHub) |
+| 21 | -stack | Tool & hub | 0 | tech stack (Substack) |
+| 22 | -cloud | Tool & hub | 0 | hosted service (SoundCloud, Nextcloud) |
+| 23 | -or | Doer | 1 | mechanical (Vector) |
+| 24 | -ee | Vowel endings | 1 | soft (Renee-like) |
+| 25 | -box | Tool & hub | 0 | packaged tool (Dropbox) |
+| 26 | -mate | Companion | 0 | sidekick (Mailmate) |
+| 27 | -works | Tool & hub | 0 | workshop (SolidWorks) |
+| 28 | -pal | Companion | 0 | trusted friend (PayPal) |
+| 29 | -pad | Tool & hub | 0 | workspace (Launchpad) |
+| 30 | -ize | Verbifier | 0 | systematize (Rentalize) |
+| 31 | -ist | Doer | 0 | specialist (Stylist) |
+| 32 | -star | Stylized & meme | 0 | aspirational (Morningstar, EchoStar) |
+| 33 | -soft | Vertical positioning | 0 | software maker (Microsoft, Kingsoft) |
+| 34 | -pay | Vertical positioning | 0 | payments (Alipay, Afterpay) |
+| 35 | -space | Tool & hub | 0 | room to work (Squarespace) |
+| 36 | -buddy | Companion | 0 | friendly helper (GasBuddy) |
+| 37 | -ix | Vowel endings | 0 | techy (Netflix) |
+| 38 | -matic | Stylized & meme | 0 | machine-magic (Instamatic) |
+| 39 | -bay | Vertical positioning | 0 | marketplace (eBay) |
+| 40 | -token | Vertical positioning | 0 | AI-era unit of usage (LLM tokens) |
+| 41 | -mail | Vertical positioning | 0 | mailbox/messaging (Gmail, Fastmail, Protonmail) |
+| 42 | -agent | AI & agents | 0 | autonomous actor, the AI-agent wave (Superagent) |
+| 43 | -bank | Vertical positioning | 0 | finance, trust (SoftBank, Scotiabank) |
+| 44 | -tech | Vertical positioning | 0 | technology maker (Logitech) |
+| 45 | -ex | Vowel endings | 0 | sharp, techy (FedEx) |
+| 46 | -y | Short & modern | 0 | cute, casual (Etsy) |
+| 47 | -ate | Verbifier | 0 | automate/activate (Automate) |
+| 48 | -x | Short & modern | 0 | edgy, techy (Codex) |
+| 49 | -inbox | Vertical positioning | 0 | the place messages land (Inbox by Gmail, Superhuman inbox) |
+| 50 | -email | Vertical positioning | 0 | literal email product (Hey email) |
+| 51 | -tek | Stylized & meme | 0 | stylized tech (MediaTek) |
+| 52 | -zilla | Stylized & meme | 0 | monster-big (Mozilla) |
+| 53 | -oo | Vowel endings | 0 | round, cute (Yahoo) |
+| 54 | -aroo | Stylized & meme | 0 | bouncy-cute (Kangaroo) |
 
 ## Rules
 

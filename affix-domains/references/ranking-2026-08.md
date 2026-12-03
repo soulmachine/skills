@@ -48,40 +48,54 @@ corpus + method: `~/github.com/soulmachine/llm-wiki/raw/agent-notes/ai-startup-n
 | 29 | 29 = | **every-** | 4 (0·2·2) | 0 (0) | — |
 
 Post-snapshot additions, scored by the same formula and placed after the existing rows of equal
-score. The 29 added on 2026-12-03 were counted against this corpus with the same match rule and
-hand vetting; new rows that tie are ordered by their Cloudflare Radar top-100k rank
+score. The 51 added on 2026-12-03 (30, then a second batch of 10 picked from the
+`--weight value` ranking, then a third batch of 11 from the `--weight rank` top-10k
+ranking) were counted against this corpus with the same match rule and hand vetting; new rows that tie are ordered by their Cloudflare Radar top-100k rank
 (`scripts/radar_affixes.py --top 100k`):
 
 - **stack-** at SKILL.md **#7** (12 = 6·3·3; StackOne (hot tier) + StackBlitz, weighted 3).
 - **net-** at SKILL.md **#9** (11 = 4·4·3; Netlify (hot tier), weighted 2; this table counted it only under -ify).
-- **cloud-** at SKILL.md **#15** (8 = 0·4·4, no corpus evidence).
-- **insta-** at SKILL.md **#16** (8 = 0·4·4, no corpus evidence).
-- **code-** at SKILL.md **#17** (8 = 2·3·3; CodeRabbit, weighted 1).
-- **poly-** at SKILL.md **#18** (8 = 2·3·3; PolyBuzz, weighted 1).
-- **hyper-** at SKILL.md **#28** (7 = 0·4·3, no corpus evidence — it was never counted in this 433-company snapshot).
-- **one-** at SKILL.md **#29** (7 = 0·4·3, no corpus evidence).
-- **bit-** at SKILL.md **#30** (7 = 0·4·3, no corpus evidence).
-- **hello-** at SKILL.md **#31** (7 = 0·4·3, no corpus evidence).
-- **snap-** at SKILL.md **#32** (7 = 0·4·3, no corpus evidence).
-- **new-** at SKILL.md **#33** (7 = 0·4·3; Newton Research excluded: a name, not new- + seed).
-- **zen-** at SKILL.md **#34** (7 = 0·4·3, no corpus evidence).
-- **pay-** at SKILL.md **#35** (7 = 0·4·3, no corpus evidence).
-- **fire-** at SKILL.md **#36** (7 = 0·4·3; Fireworks AI excluded: one English word).
-- **you-** at SKILL.md **#37** (7 = 2·3·2; YouCut, weighted 1; You.com excluded: the bare word, no seed).
-- **micro-** at SKILL.md **#38** (7 = 0·4·3, no corpus evidence).
-- **coin-** at SKILL.md **#43** (6 = 0·3·3, no corpus evidence).
-- **mail-** at SKILL.md **#44** (6 = 0·3·3, no corpus evidence).
-- **true-** at SKILL.md **#45** (6 = 0·3·3, no corpus evidence).
-- **hub-** at SKILL.md **#46** (6 = 0·3·3, no corpus evidence).
-- **first-** at SKILL.md **#47** (6 = 0·3·3, no corpus evidence).
-- **git-** at SKILL.md **#48** (6 = 0·3·3, no corpus evidence).
-- **green-** at SKILL.md **#49** (6 = 0·3·3, no corpus evidence).
-- **type-** at SKILL.md **#50** (6 = 0·3·3, no corpus evidence).
-- **hot-** at SKILL.md **#54** (5 = 0·3·2, no corpus evidence).
-- **word-** at SKILL.md **#55** (5 = 0·3·2, no corpus evidence).
-- **trip-** at SKILL.md **#56** (5 = 0·3·2, no corpus evidence).
-- **sound-** at SKILL.md **#57** (5 = 0·3·2, no corpus evidence).
-- **hash-** at SKILL.md **#58** (5 = 0·3·2, no corpus evidence).
+- **cloud-** at SKILL.md **#18** (8 = 0·4·4, no corpus evidence).
+- **insta-** at SKILL.md **#19** (8 = 0·4·4, no corpus evidence).
+- **code-** at SKILL.md **#20** (8 = 2·3·3; CodeRabbit, weighted 1).
+- **poly-** at SKILL.md **#21** (8 = 2·3·3; PolyBuzz, weighted 1).
+- **hyper-** at SKILL.md **#31** (7 = 0·4·3, no corpus evidence — it was never counted in this 433-company snapshot).
+- **one-** at SKILL.md **#32** (7 = 0·4·3, no corpus evidence).
+- **bit-** at SKILL.md **#33** (7 = 0·4·3, no corpus evidence).
+- **hello-** at SKILL.md **#34** (7 = 0·4·3, no corpus evidence).
+- **snap-** at SKILL.md **#35** (7 = 0·4·3, no corpus evidence).
+- **new-** at SKILL.md **#36** (7 = 0·4·3; Newton Research excluded: a name, not new- + seed).
+- **zen-** at SKILL.md **#37** (7 = 0·4·3, no corpus evidence).
+- **pay-** at SKILL.md **#38** (7 = 0·4·3, no corpus evidence).
+- **fire-** at SKILL.md **#39** (7 = 0·4·3; Fireworks AI excluded: one English word).
+- **you-** at SKILL.md **#40** (7 = 2·3·2; YouCut, weighted 1; You.com excluded: the bare word, no seed).
+- **micro-** at SKILL.md **#41** (7 = 0·4·3, no corpus evidence).
+- **coin-** at SKILL.md **#50** (6 = 0·3·3, no corpus evidence).
+- **mail-** at SKILL.md **#51** (6 = 0·3·3, no corpus evidence).
+- **true-** at SKILL.md **#52** (6 = 0·3·3, no corpus evidence).
+- **hub-** at SKILL.md **#53** (6 = 0·3·3, no corpus evidence).
+- **first-** at SKILL.md **#54** (6 = 0·3·3, no corpus evidence).
+- **git-** at SKILL.md **#55** (6 = 0·3·3, no corpus evidence).
+- **green-** at SKILL.md **#56** (6 = 0·3·3, no corpus evidence).
+- **type-** at SKILL.md **#57** (6 = 0·3·3, no corpus evidence).
+- **hot-** at SKILL.md **#64** (5 = 0·3·2, no corpus evidence).
+- **word-** at SKILL.md **#65** (5 = 0·3·2, no corpus evidence).
+- **trip-** at SKILL.md **#66** (5 = 0·3·2, no corpus evidence).
+- **sound-** at SKILL.md **#67** (5 = 0·3·2, no corpus evidence).
+- **hash-** at SKILL.md **#68** (5 = 0·3·2, no corpus evidence).
+- **sky-** at SKILL.md **#10** (11 = 4·4·3; Skydio (hot tier), weighted 2; second batch).
+- **uni-** at SKILL.md **#42** (7 = 0·4·3, no corpus evidence; second batch).
+- **auto-** at SKILL.md **#43** (7 = 0·4·3, no corpus evidence; second batch).
+- **digital-** at SKILL.md **#58** (6 = 0·3·3, no corpus evidence; second batch).
+- **no-** at SKILL.md **#69** (5 = 0·3·2; Norm AI and Notion excluded: whole words; second batch).
+- **san-** at SKILL.md **#72** (4 = 0·3·1; SandboxAQ excluded: sandbox is a word; second batch).
+- **data-** at SKILL.md **#11** (11 = 4·4·3; Databricks (hot tier), weighted 2; third batch from the `--weight rank` top-10k ranking).
+- **free-** at SKILL.md **#14** (9 = 2·4·3; Freepik, weighted 1; third batch from the `--weight rank` top-10k ranking).
+- **web-** at SKILL.md **#44** (7 = 0·4·3, no corpus evidence; third batch from the `--weight rank` top-10k ranking).
+- **byte-** at SKILL.md **#45** (7 = 0·4·3, no corpus evidence; third batch from the `--weight rank` top-10k ranking).
+- **ad-** at SKILL.md **#59** (6 = 0·4·2; Ada excluded: a name, not ad- + seed; third batch from the `--weight rank` top-10k ranking).
+- **wiki-** at SKILL.md **#60** (6 = 0·3·3, no corpus evidence; third batch from the `--weight rank` top-10k ranking).
+- **on-** at SKILL.md **#70** (5 = 0·3·2; Ona and Onyx excluded: whole words; third batch from the `--weight rank` top-10k ranking).
 
 SKILL.md ranks therefore differ from the New # column above; each bullet gives the SKILL.md rank.
 
@@ -130,16 +144,24 @@ SKILL.md ranks therefore differ from the New # column above; each bullet gives t
 
 Post-snapshot additions, scored by the same formula and placed after the existing rows of equal score:
 
-- **-x** at SKILL.md **#41** (5 = 0·3·2, no corpus evidence — it was never counted in this 433-company snapshot).
-- **-router** at SKILL.md **#13** (10 = 4·3·3). Corpus evidence is OpenRouter (hot tier, weight 2), which this table counted only under open-.
-- **-token** at SKILL.md **#34** (6 = 0·3·3, no corpus evidence).
-- **-mail** at SKILL.md **#35** (6 = 0·3·3, no corpus evidence; Gmail, Fastmail, Protonmail are older brands).
-- **-agent** at SKILL.md **#36** (6 = 0·3·3). The corpus counted the agent wave only under the agent- prefix.
-- **-bank** at SKILL.md **#37** (6 = 0·3·3, no corpus evidence; added 2026-12-03, ranked #4 by company value in `radar_affixes.py --weight value`).
-- **-inbox** at SKILL.md **#42** (5 = 0·2·3, no corpus evidence; two syllables fuse less well).
-- **-email** at SKILL.md **#43** (5 = 0·2·3, no corpus evidence).
+- **-x** at SKILL.md **#48** (5 = 0·3·2, no corpus evidence — it was never counted in this 433-company snapshot).
+- **-router** at SKILL.md **#14** (10 = 4·3·3). Corpus evidence is OpenRouter (hot tier, weight 2), which this table counted only under open-.
+- **-token** at SKILL.md **#40** (6 = 0·3·3, no corpus evidence).
+- **-mail** at SKILL.md **#41** (6 = 0·3·3, no corpus evidence; Gmail, Fastmail, Protonmail are older brands).
+- **-agent** at SKILL.md **#42** (6 = 0·3·3). The corpus counted the agent wave only under the agent- prefix.
+- **-bank** at SKILL.md **#43** (6 = 0·3·3, no corpus evidence; added 2026-12-03, ranked #4 by company value in `radar_affixes.py --weight value`).
+- **-inbox** at SKILL.md **#49** (5 = 0·2·3, no corpus evidence; two syllables fuse less well).
+- **-email** at SKILL.md **#50** (5 = 0·2·3, no corpus evidence).
+- **-one** at SKILL.md **#12** (11 = 4·4·3; StackOne (hot tier), weighted 2; Helicone excluded: heli-cone; second batch).
+- **-star** at SKILL.md **#32** (7 = 0·4·3, no corpus evidence; second batch).
+- **-soft** at SKILL.md **#33** (7 = 0·4·3, no corpus evidence; second batch).
+- **-tek** at SKILL.md **#51** (5 = 0·3·2, no corpus evidence; second batch).
+- **-chat** at SKILL.md **#18** (9 = 2·4·3; SpicyChat, weighted 1; third batch from the `--weight rank` top-10k ranking).
+- **-cloud** at SKILL.md **#22** (8 = 0·4·4, no corpus evidence; third batch from the `--weight rank` top-10k ranking).
+- **-pay** at SKILL.md **#34** (7 = 0·4·3, no corpus evidence; third batch from the `--weight rank` top-10k ranking).
+- **-tech** at SKILL.md **#44** (6 = 0·4·2; Peregrine Technologies excluded: a legal-form word; third batch from the `--weight rank` top-10k ranking).
 
-SKILL.md ranks therefore run up to eight rows below the New # column above.
+SKILL.md ranks therefore run up to 16 rows below the New # column above.
 
 ## Not in the catalog (from the same corpus)
 
