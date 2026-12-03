@@ -12,10 +12,16 @@ nested bucket it is in: 1 + log2(N / bucket). With N = 10k, a top-200 domain wei
 domain only in the top 10k weighs 1.
 
 Only the first label of each domain is read (deepseek from deepseek.com). A hyphen splits it
-directly (live-video: live-, -video). Otherwise the label is split wherever the stem side, at
-least 3 letters, is a dictionary word or another label in the list (deep|seek, spot|ify).
-Prefixes are 2-8 characters, suffixes 1-8. A label counts once, at its heaviest domain, so
-google.<cc> is one entry. in_catalog marks the affixes in SKILL.md's catalogs.
+directly (live-video: live-, -video). Otherwise the label is split wherever the stem side is
+another label in the list (3+ letters) or a dictionary word (4+ letters): deep|seek, spot|ify.
+A label that is itself a dictionary word is never split (indeed, report, windows). Prefixes are
+2-8 characters, suffixes 1-8. A label counts once, at its heaviest domain, so google.<cc> is one
+entry. Hosting words (cdn-, -api, -static, ...; see INFRA) are left out.
+
+Rows rank by score = weighted * domains / (starts + 30). starts counts the labels that begin
+(or end) with the affix at all, so an affix that most such labels split on (open-: about half)
+beats one that labels only start with by chance (in-: in|deed, in|tel). The 30 keeps an affix
+with two or three lucky splits from topping the list. in_catalog marks SKILL.md's catalog affixes.
 
 Usage: radar_affixes.py [--top 10k] [--out DIR] [--selftest]
 Writes <out>/prefixes-<top>.csv and <out>/suffixes-<top>.csv.
@@ -39,7 +45,11 @@ TOPS = {"2k": 2000, "5k": 5000, "10k": 10000, "20k": 20000, "50k": 50000,
         "100k": 100000, "200k": 200000, "500k": 500000, "1m": 1000000}
 DICT = Path("/usr/share/dict/words")
 SKILL_MD = Path(__file__).resolve().parent.parent / "SKILL.md"
-PREFIX_LEN, SUFFIX_LEN, STEM_MIN = (2, 8), (1, 8), 3
+PREFIX_LEN, SUFFIX_LEN, STEM_MIN, WORD_STEM_MIN, SMOOTH = (2, 8), (1, 8), 3, 4, 30
+# Hosting plumbing, not branding: Radar ranks by DNS traffic, so these crowd the top rows.
+_INFRA_WORDS = ("cdn api apis static dns awsdns msedge img images assets ip rtb ads sdk js server host "
+                "proxy content").split()
+INFRA = {w + "-" for w in _INFRA_WORDS} | {"-" + w for w in _INFRA_WORDS}
 AFFIX_RE = re.compile(r"[a-z0-9]+")
 
 
@@ -65,10 +75,24 @@ def weights(buckets, n):
     return w
 
 
-def affixes(label, stems):
+def ok(a, lim):
+    return lim[0] <= len(a) <= lim[1] and AFFIX_RE.fullmatch(a) is not None
+
+
+def starts(label):
+    """Every affix the label could split on: ({prefixes}, {suffixes}) leaving a 3+ char stem."""
+    if label.startswith("xn--"):
+        return set(), set()
+    n = len(label)
+    return ({label[:i] + "-" for i in range(PREFIX_LEN[0], PREFIX_LEN[1] + 1)
+             if n - i >= STEM_MIN and ok(label[:i], PREFIX_LEN)},
+            {"-" + label[-j:] for j in range(SUFFIX_LEN[0], SUFFIX_LEN[1] + 1)
+             if n - j >= STEM_MIN and ok(label[-j:], SUFFIX_LEN)})
+
+
+def affixes(label, labels, words):
     """Return ({prefixes}, {suffixes}) of one first label, in catalog spelling (deep-, -ify)."""
     pre, suf = set(), set()
-    ok = lambda a, lim: lim[0] <= len(a) <= lim[1] and AFFIX_RE.fullmatch(a)
     if label.startswith("xn--"):
         return pre, suf
     if "-" in label:
@@ -79,11 +103,14 @@ def affixes(label, stems):
             if ok(parts[-1], SUFFIX_LEN):
                 suf.add("-" + parts[-1])
         return pre, suf
+    if label in words:
+        return pre, suf
+    stem = lambda s: len(s) >= STEM_MIN and (s in labels or (len(s) >= WORD_STEM_MIN and s in words))
     for i in range(PREFIX_LEN[0], PREFIX_LEN[1] + 1):
-        if len(label) - i >= STEM_MIN and label[i:] in stems and ok(label[:i], PREFIX_LEN):
+        if len(label) - i >= STEM_MIN and stem(label[i:]) and ok(label[:i], PREFIX_LEN):
             pre.add(label[:i] + "-")
     for j in range(SUFFIX_LEN[0], SUFFIX_LEN[1] + 1):
-        if len(label) - j >= STEM_MIN and label[:-j] in stems and ok(label[-j:], SUFFIX_LEN):
+        if len(label) - j >= STEM_MIN and stem(label[:-j]) and ok(label[-j:], SUFFIX_LEN):
             suf.add("-" + label[-j:])
     return pre, suf
 
@@ -103,10 +130,15 @@ def catalog(text):
 class Row:
     weighted: float = 0.0
     domains: int = 0
+    starts: int = 0
     examples: list[str] = field(default_factory=list)
 
+    @property
+    def score(self):
+        return self.weighted * self.domains / (self.starts + SMOOTH)
 
-def tally(w, stems):
+
+def tally(w, labels, words):
     """-> {'prefix'|'suffix': {affix: Row}}."""
     out: dict[str, defaultdict[str, Row]] = {"prefix": defaultdict(Row), "suffix": defaultdict(Row)}
     seen = set()
@@ -117,9 +149,11 @@ def tally(w, stems):
         if label in seen:
             continue
         seen.add(label)
-        pre, suf = affixes(label, stems)
-        for kind, found in (("prefix", pre), ("suffix", suf)):
-            for a in found:
+        hits, opps = affixes(label, labels, words), starts(label)
+        for kind, found, opp in zip(("prefix", "suffix"), hits, opps):
+            for a in opp - INFRA:
+                out[kind][a].starts += 1
+            for a in (found & opp) - INFRA:  # a hit must also be a start: e-shop's stem is too short
                 row = out[kind][a]
                 row.weighted += w[d]
                 row.domains += 1
@@ -130,29 +164,40 @@ def tally(w, stems):
 
 def write(path, table, cat):
     rows = sorted((a, r) for a, r in table.items() if r.domains >= 2)
-    rows.sort(key=lambda ar: (-ar[1].weighted, -ar[1].domains))
+    rows.sort(key=lambda ar: -ar[1].score)
     with open(path, "w", newline="") as f:
         out = csv.writer(f)
-        out.writerow(["rank", "affix", "weighted", "domains", "in_catalog", "examples"])
+        out.writerow(["rank", "affix", "score", "weighted", "domains", "starts", "precision",
+                      "in_catalog", "examples"])
         for i, (a, r) in enumerate(rows, 1):
-            out.writerow([i, a, f"{r.weighted:.2f}", r.domains, int(a in cat), " ".join(r.examples)])
+            out.writerow([i, a, f"{r.score:.2f}", f"{r.weighted:.2f}", r.domains, r.starts,
+                          f"{r.domains / r.starts:.2f}", int(a in cat), " ".join(r.examples)])
 
 
 def selftest():
-    stems = {"seek", "spot", "open", "mate", "car"}
-    assert affixes("deepseek", stems) == ({"deep-"}, set())
-    assert affixes("spotify", stems) == (set(), {"-ify"})
-    assert affixes("openai", stems) == (set(), {"-ai"})
-    assert affixes("live-video", stems) == ({"live-"}, {"-video"})
-    assert affixes("e-shop", stems) == (set(), {"-shop"})  # 1-char prefix is below the minimum
-    assert affixes("cars", stems) == (set(), {"-s"})
-    assert affixes("xn--80ak6aa92e", stems) == (set(), set())
-    assert affixes("seek", stems) == (set(), set())  # stem must keep 3+ chars
+    labels, words = {"seek", "spot", "car", "shopify"}, {"open", "mate", "indeed", "deed", "ara"}
+    aff = lambda l: affixes(l, labels, words)
+    assert aff("deepseek") == ({"deep-"}, set())
+    assert aff("spotify") == (set(), {"-ify"})
+    assert aff("openai") == (set(), {"-ai"})  # dictionary stem of 4+ letters
+    assert aff("myshopify") == ({"my-"}, set())  # stem is another label
+    assert aff("live-video") == ({"live-"}, {"-video"})
+    assert aff("indeed") == (set(), set())  # a dictionary word is never split
+    assert aff("inara") == (set(), set())  # 3-letter dictionary stem is too short
+    assert aff("cars") == (set(), {"-s"})  # 3-letter label stem is fine
+    assert aff("xn--80ak6aa92e") == (set(), set())
+    assert aff("seek") == (set(), set())  # stem must keep 3+ chars
+    assert "deep-" in starts("deepblue")[0] and "-ify" in starts("spotify")[1]
     w = weights({200: ["a.com"], 500: ["a.com", "b.com"]}, 500)
     assert w["b.com"] == 1 and abs(w["a.com"] - (1 + math.log2(2.5))) < 1e-9
-    t = tally({"deepseek.com": 2.0, "deepseek.cn": 1.0, "deepmate.ai": 1.0, "deepcar.io": 1.0,
-               "x.com": 1.0}, stems)
-    assert t["prefix"]["deep-"] == Row(4.0, 3, ["deepseek.com", "deepcar.io", "deepmate.ai"])
+    t = tally({"deepseek.com": 2.0, "deepseek.cn": 1.0, "deepmate.ai": 1.0, "deepblue.io": 1.0,
+               "e-shop.com": 1.0, "cdn-shop.net": 1.0}, labels, words)
+    deep = t["prefix"]["deep-"]
+    assert (deep.weighted, deep.domains, deep.starts) == (3.0, 2, 3), deep
+    assert deep.examples == ["deepseek.com", "deepmate.ai"]
+    assert abs(deep.score - 3.0 * 2 / (3 + SMOOTH)) < 1e-9
+    assert t["suffix"]["-shop"].domains == 1  # cdn-shop only: e-shop's stem "e-" is too short
+    assert "cdn-" not in t["prefix"] and "cdn-" in INFRA  # hosting word left out
     cat = catalog(SKILL_MD.read_text())
     assert {"deep-", "open-", "-labs", "-ly"} <= cat, sorted(cat)
     print("selftest: ok")
@@ -177,8 +222,7 @@ def main():
     else:
         words = set()
         print(f"radar_affixes: {DICT} missing; stems are the list's own labels only", file=sys.stderr)
-    stems = {s for s in words | labels if len(s) >= STEM_MIN}
-    t = tally(w, stems)
+    t = tally(w, labels, words)
     cat = catalog(SKILL_MD.read_text())
     os.makedirs(args.out, exist_ok=True)
     for kind in ("prefix", "suffix"):

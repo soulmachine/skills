@@ -1097,3 +1097,24 @@ An investigation in the same session corrected a belief formed that night: a `pr
 **Justification:** The grilled design said "a label counts once per affix". The first real 10k run counted per domain, and about 199 google.<cc> rows put `go-` at #1 and `-gle` at #2. With one count per label, the top rows are brand patterns (`ad-`, `my-`, `-cdn`, `-api`).
 **Outcome:** applied
 **Ref:** (this commit)
+
+## Q106 — affix-domains/radar-affixes — tradeoff
+
+**Question:** How should radar_affixes.py score affixes, after the user found the top-100k prefix ranking poor?
+**Options considered:** a steeper domain weight (√(N/rank) or Zipf N/rank) / keep the log weight but score each affix by weighted hits × hits / (starts + 30), skip labels that are dictionary words, and require 4+ letters for a stem found only in the dictionary
+**Chosen:** The second. The domain weight stays 1 + log2(N / bucket). The CSV gains `score`, `starts` and `precision` columns.
+**Decided-by:** human
+**Justification:** On the top-100k data, the steeper weights dropped catalog affixes in the top 50 from 9 to 4 (√) and 1 (Zipf), and handed the top rows to company domain families (google-, amazon-, tiktok-). The real noise was chance splits: only 12–13% of labels that begin with in/re/de split there (in|deed, re|port), against 52–54% for open-/get-/deep-. The precision factor removes them; the + 30 keeps a 2–3-hit affix from winning on one lucky ratio.
+**Outcome:** applied
+**Ref:** (pending)
+**Supersedes:** Q103 — the domain weight is unchanged, but rows now rank by score, not by the weighted sum alone.
+
+## Q107 — affix-domains/radar-affixes — tradeoff
+
+**Question:** Should hosting words (cdn, api, static, dns, msedge, awsdns …) stay in the affix ranking?
+**Options considered:** keep them and let the reader skip them / leave them out with a stoplist in the script
+**Chosen:** Leave them out. INFRA lists 19 words, applied as both prefix and suffix; ambiguous brand words (cloud, net, data, online, ad) stay.
+**Decided-by:** human
+**Justification:** Radar ranks domains by DNS traffic, so plumbing hostnames crowd the top rows and say nothing about brand naming. The cost is a hand-kept list.
+**Outcome:** applied
+**Ref:** (pending)

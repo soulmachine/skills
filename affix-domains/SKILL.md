@@ -229,10 +229,12 @@ auto-added: the era's dominant suffix is a trailing "AI" word (~60 hot companies
 
 A second, web-wide source: `scripts/radar_affixes.py [--top 2k|5k|10k|20k|50k|100k|200k|500k|1m]`
 reads Cloudflare Radar's top-domain buckets (needs `CLOUDFLARE_API_TOKEN`). It writes
-`prefixes-<top>.csv` and `suffixes-<top>.csv`, ranked by a weight from each domain's smallest
-bucket, with `in_catalog` marking the rows above. Use it as evidence when you re-rank, not as a
-ranking: it counts the whole web, mostly CDNs and ad tech, and single letters (`-s`, `-e`) are
-mostly split noise. It never edits the catalogs.
+`prefixes-<top>.csv` and `suffixes-<top>.csv`. Rows rank by `score`: each domain's weight
+(from its smallest bucket) summed over the affix's hits, times its `precision` (how many of
+the labels that begin or end with it really split there), so `in|deed`-style chance matches
+sink. Hosting words (`cdn-`, `-api`, `-static`, …) are left out, and `in_catalog` marks the rows
+above. Use it as evidence when you re-rank, not as a ranking: it counts the whole web, not
+AI startups. It never edits the catalogs.
 
 ## Prefix catalog — ranked
 
