@@ -23,8 +23,15 @@ Rows rank by score = weighted * domains / (starts + 30). starts counts the label
 beats one that labels only start with by chance (in-: in|deed, in|tel). The 30 keeps an affix
 with two or three lucky splits from topping the list. in_catalog marks SKILL.md's catalog affixes.
 
-Usage: radar_affixes.py [--top 10k] [--out DIR] [--selftest]
-Writes <out>/prefixes-<top>.csv and <out>/suffixes-<top>.csv.
+--weight value swaps Radar for the ~5,500 companies with a known valuation (company_values.py:
+public market caps plus private valuations, keyed by each company's own website). Each company
+weighs sqrt(value in $B): $1B weighs 1, $852B weighs 29. A company counts once per affix, over all
+its own labels, so one company's label family (ms-, gwm-) cannot reach the 2-hit floor alone; in
+this mode the domains and starts columns count companies, not labels. --top does not apply; stems
+are the dictionary plus the companies' own labels, so no Radar token is needed.
+
+Usage: radar_affixes.py [--weight rank|value] [--top 10k] [--refresh] [--out DIR] [--selftest]
+Writes <out>/prefixes-<top|value>.csv and <out>/suffixes-<top|value>.csv.
 """
 import argparse
 import csv
@@ -33,6 +40,7 @@ import math
 import os
 import re
 import sys
+import tempfile
 import urllib.error
 import urllib.request
 from collections import defaultdict
@@ -138,31 +146,56 @@ class Row:
         return self.weighted * self.domains / (self.starts + SMOOTH)
 
 
-def tally(w, labels, words):
-    """-> {'prefix'|'suffix': {affix: Row}}."""
-    out: dict[str, defaultdict[str, Row]] = {"prefix": defaultdict(Row), "suffix": defaultdict(Row)}
-    seen = set()
-    # heaviest domains first: each label counts once, at its heaviest domain (google.com, not
-    # every google.<cc>), and the first three seen are each affix's examples
+def label_units(w):
+    """Rank mode: {domain: weight} -> units, one per label at its heaviest domain (google.com,
+    not every google.<cc>)."""
+    units, seen = [], set()
     for d in sorted(w, key=lambda d: (-w[d], d)):
-        label = d.split(".")[0]
-        if label in seen:
-            continue
-        seen.add(label)
-        hits, opps = affixes(label, labels, words), starts(label)
-        for kind, found, opp in zip(("prefix", "suffix"), hits, opps):
+        if (label := d.split(".")[0]) not in seen:
+            seen.add(label)
+            units.append((w[d], {label: d}))
+    return units
+
+
+def company_units(companies):
+    """Value mode: company table -> units, one per company over all its own labels."""
+    units = []
+    for c in sorted(companies, key=lambda c: -c["usd"]):
+        doms: dict[str, str] = {}
+        for d in c["domains"]:
+            doms.setdefault(d.split(".")[0], d)
+        units.append((math.sqrt(c["usd"] / 1e9), doms))
+    return units
+
+
+def tally(units, labels, words):
+    """units: [(weight, {label: domain})], heaviest first -> {'prefix'|'suffix': {affix: Row}}.
+    A unit adds its weight, one hit and one start at most once per affix, however many of its
+    labels split there; the first three units to hit an affix give its examples."""
+    out: dict[str, defaultdict[str, Row]] = {"prefix": defaultdict(Row), "suffix": defaultdict(Row)}
+    for wt, doms in units:
+        hits: tuple[dict[str, str], dict[str, str]] = ({}, {})
+        opps: tuple[set[str], set[str]] = (set(), set())
+        for label, d in sorted(doms.items()):
+            for k, (found, opp) in enumerate(zip(affixes(label, labels, words), starts(label))):
+                opps[k].update(opp)
+                for a in found & opp:  # a hit must also be a start: e-shop's stem is too short
+                    hits[k].setdefault(a, d)
+        for kind, hit, opp in zip(("prefix", "suffix"), hits, opps):
             for a in opp - INFRA:
                 out[kind][a].starts += 1
-            for a in (found & opp) - INFRA:  # a hit must also be a start: e-shop's stem is too short
+            for a, d in hit.items():
+                if a in INFRA:
+                    continue
                 row = out[kind][a]
-                row.weighted += w[d]
+                row.weighted += wt
                 row.domains += 1
                 if len(row.examples) < 3:
                     row.examples.append(d)
     return out
 
 
-def write(path, table, cat):
+def write(path, table, cat, show=lambda d: d):
     rows = sorted((a, r) for a, r in table.items() if r.domains >= 2)
     rows.sort(key=lambda ar: -ar[1].score)
     with open(path, "w", newline="") as f:
@@ -171,7 +204,13 @@ def write(path, table, cat):
                       "in_catalog", "examples"])
         for i, (a, r) in enumerate(rows, 1):
             out.writerow([i, a, f"{r.score:.2f}", f"{r.weighted:.2f}", r.domains, r.starts,
-                          f"{r.domains / r.starts:.2f}", int(a in cat), " ".join(r.examples)])
+                          f"{r.domains / r.starts:.2f}", int(a in cat), " ".join(map(show, r.examples))])
+
+
+def company_values():
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import company_values as cv
+    return cv
 
 
 def selftest():
@@ -190,44 +229,77 @@ def selftest():
     assert "deep-" in starts("deepblue")[0] and "-ify" in starts("spotify")[1]
     w = weights({200: ["a.com"], 500: ["a.com", "b.com"]}, 500)
     assert w["b.com"] == 1 and abs(w["a.com"] - (1 + math.log2(2.5))) < 1e-9
-    t = tally({"deepseek.com": 2.0, "deepseek.cn": 1.0, "deepmate.ai": 1.0, "deepblue.io": 1.0,
-               "e-shop.com": 1.0, "cdn-shop.net": 1.0}, labels, words)
+    t = tally(label_units({"deepseek.com": 2.0, "deepseek.cn": 1.0, "deepmate.ai": 1.0,
+                           "deepblue.io": 1.0, "e-shop.com": 1.0, "cdn-shop.net": 1.0}), labels, words)
     deep = t["prefix"]["deep-"]
     assert (deep.weighted, deep.domains, deep.starts) == (3.0, 2, 3), deep
     assert deep.examples == ["deepseek.com", "deepmate.ai"]
     assert abs(deep.score - 3.0 * 2 / (3 + SMOOTH)) < 1e-9
     assert t["suffix"]["-shop"].domains == 1  # cdn-shop only: e-shop's stem "e-" is too short
     assert "cdn-" not in t["prefix"] and "cdn-" in INFRA  # hosting word left out
+    # value mode: one company's several labels count once; two companies reach the 2-hit floor
+    one = [{"usd": 9e9, "domains": ["deepseek.com", "deepmate.ai", "deepseek.cn"]}]
+    two = one + [{"usd": 4e9, "domains": ["deepcar.io"]}]
+    solo = tally(company_units(one), labels, words)["prefix"]["deep-"]
+    assert (solo.weighted, solo.domains, solo.starts) == (3.0, 1, 1), solo  # sqrt(9), not 2 * 3
+    pair = tally(company_units(two), labels, words)["prefix"]["deep-"]
+    assert (pair.weighted, pair.domains, pair.starts) == (5.0, 2, 2), pair
+    with tempfile.TemporaryDirectory() as tmp:
+        for comps, want in ((one, []), (two, ["deep-"])):
+            write(f"{tmp}/p.csv", tally(company_units(comps), labels, words)["prefix"], set())
+            with open(f"{tmp}/p.csv") as f:
+                assert [r["affix"] for r in csv.DictReader(f)] == want
+    assert usd(852e9) == "$852B" and usd(4e8) == "$0.4B"
     cat = catalog(SKILL_MD.read_text())
     assert {"deep-", "open-", "-labs", "-ly"} <= cat, sorted(cat)
     print("selftest: ok")
 
 
+def usd(v):
+    b = v / 1e9
+    return f"${b:,.0f}B" if b >= 10 else f"${b:.2g}B"
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--top", choices=TOPS, default="10k", type=str.lower)
+    ap.add_argument("--weight", choices=["rank", "value"], default="rank",
+                    help="rank: Radar top-N by bucket (default); value: valued companies by sqrt($B)")
+    ap.add_argument("--top", choices=TOPS, type=str.lower, help="Radar list size (rank mode; default 10k)")
+    ap.add_argument("--refresh", action="store_true", help="value mode: rebuild the 7-day company cache")
     ap.add_argument("--out", default=".", help="output directory (default: current)")
     ap.add_argument("--selftest", action="store_true")
     args = ap.parse_args()
     if args.selftest:
-        return selftest()
-    token = os.environ.get("CLOUDFLARE_API_TOKEN")
-    if not token:
-        sys.exit("radar_affixes: set CLOUDFLARE_API_TOKEN")
-    n = TOPS[args.top]
-    w = weights({b: fetch(b, token) for b in BUCKETS if b <= n}, n)
-    labels = {d.split(".")[0] for d in w}
+        selftest()
+        return company_values().selftest()
+    show = lambda d: d
+    if args.weight == "value":
+        if args.top:
+            print("radar_affixes: --top is ignored with --weight value", file=sys.stderr)
+        tag = "value"
+        companies = company_values().load(args.refresh)
+        units = company_units(companies)
+        shown = {d: f"{d} ({usd(c['usd'])})" for c in companies for d in c["domains"]}
+        show = shown.get
+    else:
+        token = os.environ.get("CLOUDFLARE_API_TOKEN")
+        if not token:
+            sys.exit("radar_affixes: set CLOUDFLARE_API_TOKEN")
+        tag = args.top or "10k"
+        n = TOPS[tag]
+        units = label_units(weights({b: fetch(b, token) for b in BUCKETS if b <= n}, n))
+    labels = {label for _, doms in units for label in doms}
     if DICT.exists():
         words = {x.strip().lower() for x in DICT.read_text().split() if x.isalpha()}
     else:
         words = set()
         print(f"radar_affixes: {DICT} missing; stems are the list's own labels only", file=sys.stderr)
-    t = tally(w, labels, words)
+    t = tally(units, labels, words)
     cat = catalog(SKILL_MD.read_text())
     os.makedirs(args.out, exist_ok=True)
     for kind in ("prefix", "suffix"):
-        path = os.path.join(args.out, f"{kind}es-{args.top}.csv")
-        write(path, t[kind], cat)
+        path = os.path.join(args.out, f"{kind}es-{tag}.csv")
+        write(path, t[kind], cat, show)
         print(path)
 
 

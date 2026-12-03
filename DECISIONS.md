@@ -1118,3 +1118,76 @@ An investigation in the same session corrected a belief formed that night: a `pr
 **Justification:** Radar ranks domains by DNS traffic, so plumbing hostnames crowd the top rows and say nothing about brand naming. The cost is a hand-kept list.
 **Outcome:** applied
 **Ref:** (pending)
+
+## Q108 — affix-domains/company-values — deviation
+
+**Question:** Where do company_values.py's exchange rates come from, given the grilled plan said "ECB daily rates"?
+**Options considered:** ECB only / Frankfurter only / ECB first, Frankfurter (a republished copy of the ECB reference rates) on a TLS failure
+**Chosen:** ECB first, Frankfurter on a TLS failure, with a note on stderr.
+**Decided-by:** agent
+**Justification:** Python could not verify ECB's certificate chain on this Mac: both www.ecb.europa.eu and data-api.ecb.europa.eu chain to Sectigo's E46 root, which /etc/ssl/cert.pem lacks, while openssl's own store verifies it. Frankfurter served the same ECB rates over a chain Python verifies. Keeping ECB first honors the plan on hosts whose CA store has the root.
+**Outcome:** applied
+**Ref:** (pending)
+
+## Q109 — affix-domains/value-weight — tradeoff
+
+**Question:** What universe and weight does radar_affixes.py --weight value use?
+**Options considered:** Radar top-N domains that have a value (~1,600 of 100k) / the valued companies' own domains / Radar top-N with a floor weight for unvalued domains; weight = raw dollars / √value / log value
+**Chosen:** The valued companies' own domains (about 5,500 companies, no Radar list and no token), each weighing √(value in $B). The score formula, the +30, the hosting stoplist and the 2-hit floor are unchanged; --top is ignored with a note.
+**Decided-by:** human
+**Justification:** A source survey found only 1.6% of Radar's top 100k (10% of the top 1k) can be joined to a company value, so a Radar universe would rest most affixes on 1–3 companies. Raw dollars let about ten megacaps decide the ranking; log value is nearly a plain count.
+**Outcome:** applied
+**Ref:** (pending)
+
+## Q110 — affix-domains/company-values — tradeoff
+
+**Question:** Which sources supply company values, and how are they cleaned?
+**Options considered:** companiesmarketcap.com CSV, Wikidata P2226 and P8340, Wikipedia unicorn list, Forbes Global 2000 (undocumented endpoint), Crunchbase (paid)
+**Chosen:** CSV (joined to Wikidata by exchange + ticker) > Wikidata P2226 > unicorn list > Wikidata P8340, merged by Wikidata item in that precedence; latest-dated Wikidata value; ECB rates with unlisted currencies dropped; values above the CSV's largest market cap rejected; websites cut with the Public Suffix List; a 7-day cache in ~/.cache/affix-domains/.
+**Decided-by:** human
+**Justification:** The survey found Wikidata alone values 253 of the top 100k, while the CSV join reaches 1,284 and the unicorn list adds the private companies. Wikidata holds bad values (nyse.com at $28.5T) and about 15 currencies, hence the cap and conversion. The CSV's terms allow editorial use only, so the output is for private analysis.
+**Outcome:** applied
+**Ref:** (pending)
+
+## Q111 — affix-domains/value-weight — deviation
+
+**Question:** In value mode, does a company count once per label or once per company?
+**Options considered:** once per label (the rank-mode rule; no new code) / once per company over all its own labels (about 20 lines)
+**Chosen:** Once per company: each Wikidata item adds √(value in $B), one hit and one start at most once per affix. The CSV column names stay; in value mode `domains` and `starts` count companies.
+**Decided-by:** advisor
+**Justification:** The side-by-side top 30 was identical through rank 22 of the prefixes and in all suffix rows, but per-label counting let one company's own label family (ms-, gwm-) reach the 2-hit floor and rank 23 and 30. That distorts a ranking meant to sum company weights. The cost became small: one tally over "units" (a label in rank mode, a company in value mode), with rank-mode output byte-identical to before.
+**Options considered by the worker:** once per label, for no extra code.
+**Outcome:** applied
+**Ref:** (pending)
+**Supersedes:** Q105 — for value mode only; rank mode still counts once per label.
+
+## Q112 — affix-domains/company-values — deviation
+
+**Question:** When exactly does the Frankfurter fallback for exchange rates fire, and can it add currencies?
+**Options considered:** fall back on any URLError / only when ECB's certificate fails to verify
+**Chosen:** Only on ssl.SSLCertVerificationError; any other error is raised. Frankfurter's URL is the canonical api.frankfurter.dev/v1.
+**Decided-by:** advisor
+**Justification:** Q108's handler caught every URLError (DNS, timeouts, HTTP errors) while its comment named only the TLS chain; the trigger now matches the documented cause. Frankfurter listed the same 30 currencies as ECB on 2026-12-03, and latest_usd drops any code without a rate, so the fallback stays ECB-only.
+**Outcome:** applied
+**Ref:** (pending)
+**Supersedes:** Q108 — narrows its trigger.
+
+## Q113 — affix-domains/company-values — deviation
+
+**Question:** When one companiesmarketcap.com row matches several Wikidata items by ticker, which item gets its market cap?
+**Options considered:** every matched item (the first build) / resolve with existing evidence and drop what stays ambiguous / guess an owner (first or largest item)
+**Chosen:** In resolve(): (1) items that share a website domain are one company: the lowest QID gets the value on the shared domains only; (2) else the one item whose English label equals the CSV name (legal forms and parentheticals aside) gets it; (3) else the row is dropped.
+**Decided-by:** advisor
+**Justification:** On 2026-12-03, 93 CSV symbols matched 2+ items and 65 of them had distinct domains, mostly reused or stale tickers (S = SentinelOne and Sprint, MMI = Marcus & Millichap and Motorola), so 58 CSV values sat on two companies at once. After the rule: 75 resolved, 18 dropped (including Dell: its dell.com item has no English label; and Lufthansa, two distinct-domain items both named Lufthansa), and no CSV value lands on two companies. The shared-domain rule runs first because a name match alone picked Samsung Group's extra samsungsales.co.kr.
+**Outcome:** applied
+**Ref:** (pending)
+
+## Q114 — affix-domains/company-values — tradeoff
+
+**Question:** When two valued companies list the same website domain, which one owns it?
+**Options considered:** the higher value / source precedence (CSV > P2226 > unicorn > P8340), then the higher value
+**Chosen:** Source precedence, then value; a company left with no domain is dropped (own_domains).
+**Decided-by:** agent
+**Justification:** By value alone, Hewlett-Packard's stale, larger Wikidata market cap took hp.com from the CSV's current HP Inc. ($28.7B). Ordering by source first applies the same freshness precedence as merge() (Q110) to domains.
+**Outcome:** applied
+**Ref:** (pending)

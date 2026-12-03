@@ -236,6 +236,14 @@ sink. Hosting words (`cdn-`, `-api`, `-static`, …) are left out, and `in_catal
 above. Use it as evidence when you re-rank, not as a ranking: it counts the whole web, not
 AI startups. It never edits the catalogs.
 
+`--weight value` swaps the web for money: about 5,500 companies with a known valuation (public
+market caps plus private valuations such as the Wikipedia unicorn list, joined to each company's
+own website by `scripts/company_values.py`, cached 7 days, `--refresh` to rebuild). Each company
+weighs √(value in $B) and counts once per affix, so `domains` and `starts` count companies in
+`prefixes-value.csv` and `suffixes-value.csv`. No token needed. Most valued companies are public
+corporations, so it surfaces corporate naming (`-group`, `-holdings`, `-bank`), not startup
+naming. Known gap: a company counts under its listed website only (Alphabet as `abc.xyz`).
+
 ## Prefix catalog — ranked
 
 | # | Affix | Category | Hot uses 2025–26 | Feel · exemplars |
