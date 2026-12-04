@@ -293,33 +293,36 @@ naming. Known gap: a company counts under its listed website only (Alphabet as `
 | 43 | auto- | Speed & ease | 0 | automatic (Autodesk, AutoZone) |
 | 44 | web- | Tech & dev | 0 | web-native (Webflow, WebMD) |
 | 45 | byte- | Tech & dev | 0 | digital, small unit (ByteDance) |
-| 46 | use- | Call-to-action | 0 | utility (Usebutton) |
-| 47 | try- | Call-to-action | 0 | low-commitment invite |
-| 48 | ultra- | Scale & depth | 0 | extreme |
-| 49 | meta- | Newness & openness | 0 | beyond (Meta) |
-| 50 | coin- | Vertical positioning | 0 | crypto, money (Coinbase) |
-| 51 | mail- | Vertical positioning | 0 | messaging (Mailchimp) |
-| 52 | true- | Newness & openness | 0 | trustworthy (TrueCar) |
-| 53 | hub- | Tool & hub | 0 | central place (HubSpot) |
-| 54 | first- | Newness & openness | 0 | first mover (Firstbase, First Republic) |
-| 55 | git- | Tech & dev | 0 | developer-native (GitHub, GitLab) |
-| 56 | green- | Mood & values | 0 | sustainable, growing (Greenhouse) |
-| 57 | type- | Tech & dev | 0 | writing, forms (Typeform) |
-| 58 | digital- | Tech & dev | 0 | digital-first (DigitalOcean) |
-| 59 | ad- | Vertical positioning | 0 | advertising (AdGuard, AdRoll) |
-| 60 | wiki- | Tool & hub | 0 | shared knowledge (Wikipedia, WikiHow) |
-| 61 | meet- | Call-to-action | 0 | introduction (MeetUp-style) |
-| 62 | agentic- | AI & agents | 0 | agent-native workflows (agentic AI wave) |
-| 63 | join- | Call-to-action | 0 | community invite |
-| 64 | hot- | Newness & openness | 0 | trending (Hotjar, Hotmail) |
-| 65 | word- | Vertical positioning | 0 | writing, language (WordPress) |
-| 66 | trip- | Vertical positioning | 0 | travel (Tripadvisor) |
-| 67 | sound- | Vertical positioning | 0 | audio (SoundCloud) |
-| 68 | hash- | Tech & dev | 0 | crypto, infrastructure (HashiCorp) |
-| 69 | no- | Tech & dev | 0 | no-code, without friction (NoSQL) |
-| 70 | on- | Call-to-action | 0 | switched on, ready (OnlyFans, Onfido) |
-| 71 | every- | Scale & depth | 0 | universality (Everlane-like) |
-| 72 | san- | Mood & values | 0 | honorific or saint (SanDisk) |
+| 46 | mega- | Scale & depth | 0 | huge scale (Mega, Megabus) |
+| 47 | max- | Scale & depth | 0 | maximum, top-end (MaxMind, Maxthon) |
+| 48 | giga- | Scale & depth | 0 | billion-scale (Gigabyte, GigaChat) |
+| 49 | use- | Call-to-action | 0 | utility (Usebutton) |
+| 50 | try- | Call-to-action | 0 | low-commitment invite |
+| 51 | ultra- | Scale & depth | 0 | extreme |
+| 52 | meta- | Newness & openness | 0 | beyond (Meta) |
+| 53 | coin- | Vertical positioning | 0 | crypto, money (Coinbase) |
+| 54 | mail- | Vertical positioning | 0 | messaging (Mailchimp) |
+| 55 | true- | Newness & openness | 0 | trustworthy (TrueCar) |
+| 56 | hub- | Tool & hub | 0 | central place (HubSpot) |
+| 57 | first- | Newness & openness | 0 | first mover (Firstbase, First Republic) |
+| 58 | git- | Tech & dev | 0 | developer-native (GitHub, GitLab) |
+| 59 | green- | Mood & values | 0 | sustainable, growing (Greenhouse) |
+| 60 | type- | Tech & dev | 0 | writing, forms (Typeform) |
+| 61 | digital- | Tech & dev | 0 | digital-first (DigitalOcean) |
+| 62 | ad- | Vertical positioning | 0 | advertising (AdGuard, AdRoll) |
+| 63 | wiki- | Tool & hub | 0 | shared knowledge (Wikipedia, WikiHow) |
+| 64 | meet- | Call-to-action | 0 | introduction (MeetUp-style) |
+| 65 | agentic- | AI & agents | 0 | agent-native workflows (agentic AI wave) |
+| 66 | join- | Call-to-action | 0 | community invite |
+| 67 | hot- | Newness & openness | 0 | trending (Hotjar, Hotmail) |
+| 68 | word- | Vertical positioning | 0 | writing, language (WordPress) |
+| 69 | trip- | Vertical positioning | 0 | travel (Tripadvisor) |
+| 70 | sound- | Vertical positioning | 0 | audio (SoundCloud) |
+| 71 | hash- | Tech & dev | 0 | crypto, infrastructure (HashiCorp) |
+| 72 | no- | Tech & dev | 0 | no-code, without friction (NoSQL) |
+| 73 | on- | Call-to-action | 0 | switched on, ready (OnlyFans, Onfido) |
+| 74 | every- | Scale & depth | 0 | universality (Everlane-like) |
+| 75 | san- | Mood & values | 0 | honorific or saint (SanDisk) |
 
 ## Suffix catalog — ranked
 

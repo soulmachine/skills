@@ -1221,3 +1221,13 @@ An investigation in the same session corrected a belief formed that night: a `pr
 **Justification:** The user chose the affixes; Q115 settled scoring and placement, so only the F and M marks are new calls. ad- and -tech get M 2: both are generic category words (advertising, technology) that say little about a brand. on- gets F 3, M 2: it often reads as the English word (onboard, online).
 **Outcome:** assumed
 **Ref:** (pending)
+
+## Q118 — affix-domains/catalog — gate-resolution
+
+**Question:** Where do the fourth batch of prefixes go (mega-, then giga- and max-, which the user added if absent), and with what marks?
+**Options considered:** the Q115 method (2E+F+M, below equal-score rows, Radar tie-break) / giga- at 3·3 = 6 like ultra- (#64)
+**Chosen:** The Q115 method. E 0 for all three: no corpus company uses them. F·M 4·3 = 7 for each; giga- gets the same marks as mega-, since it means the same and fuses as cleanly, and its low web use already shows in E and the tie-break. Placed below byte- (#45, the last score-7 row), ties by Radar top-100k rank: mega- #90 → #46, max- #116 → #47, giga- #1687 → #48. Old #46–#72 move to #49–#75. Prefixes only, no -mega suffix.
+**Decided-by:** human
+**Justification:** The user asked for "a \"mega\" prefix", then "also add giga- and max- if the don't exist", and approved each mark and rank in the grilling session. Every SKILL.md rank cited in the reference file was recomputed from the table.
+**Outcome:** applied
+**Ref:** (pending)
