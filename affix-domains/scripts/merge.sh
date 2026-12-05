@@ -6,6 +6,7 @@
 # Reads RUN_DIR/names (candidates, rank order), RUN_DIR/dom-*.tsv (check_domains.sh
 # output), RUN_DIR/github.tsv and RUN_DIR/x.tsv; a missing lane file reads as "-".
 # Prints: <name>\t<FREE TLDs, best first>\t<OWNED TLDs>\t<UNKNOWN TLDs>\t<github>\t<x>
+# A PREMIUM verdict (check_cf.sh) prints in the FREE column as `<tld>(premium)`.
 #
 # A lane may append re-run lines to its file: a definite verdict replaces an
 # earlier UNKNOWN, an UNKNOWN never replaces a definite verdict, and OWNED (from
@@ -32,6 +33,7 @@ awk -F'\t' '
       for (t = 1; t <= np; t++) {
         s = v[nm, pref[t]]
         if (s == "FREE")    f = f (f == "" ? "" : " ") pref[t]
+        if (s == "PREMIUM") f = f (f == "" ? "" : " ") pref[t] "(premium)"
         if (s == "UNKNOWN") u = u (u == "" ? "" : " ") pref[t]
       }
       for (k in v) {   # OWNED may be a TLD outside the set, so walk the keys
