@@ -115,3 +115,5 @@ JSON: on macOS 27 some are false (`editMessage`, `deleteChat`, `leaveChat`).
 - **Upgrades drop path grants.** Grants on `libexec/imsg` and on mise's `node` match by path, so
   `brew upgrade imsg` or a new node version needs this skill again. The bridge agent handles its
   own upgrade: a helper whose version differs from the CLI's is replaced at the next check.
+  On mac-mini-m2 the `me.soulmachine.imsg-tcc-repoint` LaunchAgent moves imsg's Contacts and
+  Automation rows to the new binary by itself (coding-agent Q1592); check its log first.
