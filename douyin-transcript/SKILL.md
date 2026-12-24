@@ -26,7 +26,7 @@ first run.
 `.vtt` with timestamps. A re-run skips the files already there.
 
 When the user names a folder on another host (`supermicro:/mnt/hdd01/douyin-transcript`), run
-with `/tmp/douyin`, finish step 3, then `scp -r` the `douyin-<video id>` folder there. Delete the
+with `/tmp/douyin`, finish steps 2 and 3, then `scp -r` the `douyin-<video id>` folder there. Delete the
 local copy only after the SHA-256 of every file matches on both sides.
 
 For a language other than Mandarin, pass `--language` and a matching `--prompt`. When the caption
@@ -55,8 +55,9 @@ folder: paragraphs, full-width punctuation, and every clear error fixed. Use the
 Fix only what the context makes certain. Mark each guess with `[?]` so the user sees it. Done when
 every sentence reads as natural Chinese or carries a `[?]`.
 
-### 3. Summarize
+### 3. Summarize (optional)
 
+Only when the user asks for a summary, 总结, the key points or the method; otherwise go to step 4.
 Write `summary.md` in the same folder, in the language the user writes to you:
 
 - **Thesis**: the video's main claim, in one sentence.
@@ -71,6 +72,7 @@ the transcript maps to a point, a thesis line or an offer.
 
 ### 4. Report
 
-Give the user the summary, the folder path, and the caption's title line. Give the full cleaned
-transcript too when the user asked for the transcript. When the
+Give the user the cleaned transcript (and the summary, if step 3 ran), the folder path, and the
+caption's title line. When only a summary was asked for, give the summary and point to
+`transcript.md`. When the
 folder is under `/tmp`, say macOS may clean it up.
