@@ -102,10 +102,16 @@ def main() -> None:
         from whisper.utils import get_writer
 
         model = whisper.load_model(a.model, device="cpu")
-        result = model.transcribe(
-            str(wav), language=a.language, initial_prompt=a.prompt or None,
-            temperature=0.0, fp16=False, verbose=None,
-        )
+        opts = dict(language=a.language, initial_prompt=a.prompt or None, temperature=0.0, fp16=False, verbose=None)
+        result = model.transcribe(str(wav), **opts)
+        # Whisper stops at 224 tokens per 30 s window, which silently drops the end of fast speech.
+        # Redo with the full 448-token context, prompting with only the initial prompt to leave room.
+        # Not the default: it makes the subtitle blocks longer.
+        if any(len(s["tokens"]) >= 220 for s in result["segments"]):
+            print("fast speech hit Whisper's token cap, transcribing again", file=sys.stderr)
+            result = model.transcribe(
+                str(wav), **opts, sample_len=448, condition_on_previous_text=False, carry_initial_prompt=True,
+            )
         get_writer("all", str(out))(result, str(wav))
 
     print(out / "audio.txt")
