@@ -24,7 +24,7 @@ judge or answer.
 
 | Agent | Topic | Runs on |
 |---|---|---|
-| `coding-agent` | engineering, coding, the fleet, products | mac-mini-m2, mac-mini-m6, dev-server-frank-lume, archs-mac-mini |
+| `coding-agent` | engineering, coding, the fleet, products | every fleet host (mac-mini-m2, mac-mini-m6, mac-studio-m3, mac-mini-2018-omarchy, supermicro, dev-server-frank-lume, archs-mac-mini) |
 | `personal-agent` | Frank's personal life | mac-mini-m2 only |
 
 For an **unanswered question**, pick by folder: a session under `~/personal-agent` sends to
