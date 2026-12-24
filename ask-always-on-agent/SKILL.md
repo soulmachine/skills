@@ -31,7 +31,8 @@ For an **unanswered question**, pick by folder: a session under `~/personal-agen
 `personal-agent`; any other folder sends to `coding-agent`. For an **explicit hand-off**, pick by
 topic; when the topic is unclear or mixed, ask the user which agent before sending.
 
-The script finds the agent by its label `keepalive=<name>` on this host's paseo daemon, and
+Every fleet host runs its own `coding-agent`, so an unanswered question goes to the local one;
+that is intended. The script finds the agent by its label `keepalive=<name>` on this host's paseo daemon, and
 follows the name to its home host when it is not here: `personal-agent` to mac-mini-m2,
 `coding-agent` to mac-mini-m6. It reaches the home daemon on its own port, `<HostName>:6767`,
 where `<HostName>` is the one this host's ssh alias uses (`ssh -G`: `.local` on the LAN, ts.net
@@ -120,7 +121,8 @@ As the always-on agent: answer a hand-off at its `Reply-to` address this way. A 
 ## If it fails
 
 - `no agent labelled keepalive=<name>`: the keepalive job is not loaded on that host
-  (`launchctl list | grep keepalive`), or the daemon is down (`paseo daemon status`). See
+  (`launchctl list | grep keepalive` on a Mac, `systemctl --user list-timers | grep keepalive` on
+  Linux), or the daemon is down (`paseo daemon status`). See
   `~/coding-agent/devops/paseo-keepalive/README.md`.
 - The same message `at <host>:6767` hides the real error. Run `paseo ls --host <host>:6767` to
   see it. `Cannot connect` means the home daemon does not listen on `0.0.0.0:6767`, or the host
