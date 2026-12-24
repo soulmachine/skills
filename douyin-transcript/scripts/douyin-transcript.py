@@ -32,6 +32,7 @@ import re
 import subprocess
 import sys
 import urllib.request
+from collections import Counter
 from pathlib import Path
 
 UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148"
@@ -107,7 +108,10 @@ def main() -> None:
         # Whisper stops at 224 tokens per 30 s window, which silently drops the end of fast speech.
         # Redo with the full 448-token context, prompting with only the initial prompt to leave room.
         # Not the default: it makes the subtitle blocks longer.
-        if any(len(s["tokens"]) >= 220 for s in result["segments"]):
+        per_window = Counter()  # the cap is per window, and "seek" is the window a segment came from
+        for s in result["segments"]:
+            per_window[s["seek"]] += len(s["tokens"])
+        if any(n >= 220 for n in per_window.values()):
             print("fast speech hit Whisper's token cap, transcribing again", file=sys.stderr)
             result = model.transcribe(
                 str(wav), **opts, sample_len=448, condition_on_previous_text=False, carry_initial_prompt=True,
