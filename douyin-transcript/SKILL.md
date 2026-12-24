@@ -21,13 +21,15 @@ first run.
 ~/.agents/skills/douyin-transcript/scripts/douyin-transcript.py --out-dir <DIR> '<share text>'
 ```
 
-`<DIR>` is the folder the user names, else `/tmp/douyin`. The script creates it. Output lands in
-`<DIR>/douyin-<video id>/`: `video.mp4`, `info.json` (caption `desc`), `audio.txt`, and `.srt` /
-`.vtt` with timestamps. A re-run skips the files already there.
+The destination is the folder the user names, else `supermicro:/mnt/hdd02/douyin-transcript`.
+On supermicro itself, pass that path as `<DIR>`. On any other host, pass `/tmp/douyin`, and after
+step 3 copy the `douyin-<video id>` folder to the destination with `scp -r`; delete the local copy
+only after the SHA-256 of every file matches on both sides. If the host cannot reach supermicro,
+keep the output in `/tmp/douyin` and say so.
 
-When the user names a folder on another host (`supermicro:/mnt/hdd01/douyin-transcript`), run
-with `/tmp/douyin`, finish steps 2 and 3, then `scp -r` the `douyin-<video id>` folder there. Delete the
-local copy only after the SHA-256 of every file matches on both sides.
+The script creates `<DIR>`. Output lands in `<DIR>/douyin-<video id>/`: `video.mp4`, `info.json`
+(caption `desc`), `audio.txt`, and `.srt` / `.vtt` with timestamps. A re-run skips the files
+already there.
 
 For a language other than Mandarin, pass `--language` and a matching `--prompt`. When the caption
 names products, people or English terms, add them to `--prompt` (`"以下是普通话的句子，使用简体中文和标点符号。Codex、领英、H1B。"`):
@@ -75,4 +77,4 @@ the transcript maps to a point, a thesis line or an offer.
 Give the user the cleaned transcript (and the summary, if step 3 ran), the folder path, and the
 caption's title line. When only a summary was asked for, give the summary and point to
 `transcript.md`. When the
-folder is under `/tmp`, say macOS may clean it up.
+output stayed under `/tmp`, say the OS may clean it up.
