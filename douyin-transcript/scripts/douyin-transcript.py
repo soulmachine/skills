@@ -8,10 +8,11 @@
 # ///
 """Download a Douyin video without the watermark and transcribe it with Whisper.
 
-Usage:  douyin-transcript.py [--out DIR] [--model turbo] [--language zh] [--prompt TEXT] SHARE
+Usage:  douyin-transcript.py [--out-dir DIR] [--model turbo] [--language zh] [--prompt TEXT] SHARE
 
 SHARE is the text the Douyin app copies ("3.89 复制打开抖音… https://v.douyin.com/XXXX/ …")
-or just the v.douyin.com / douyin.com URL in it. Writes to DIR (default ./douyin-<video id>):
+or just the v.douyin.com / douyin.com URL in it. Writes to DIR/douyin-<video id>/ (DIR defaults
+to the current folder, and is created if missing):
   video.mp4   the video, no watermark
   info.json   video id, caption (desc), play URL
   audio.wav   16 kHz mono audio
@@ -68,14 +69,14 @@ def video_info(vid: str) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("share")
-    ap.add_argument("--out", type=Path)
+    ap.add_argument("--out-dir", type=Path, default=Path("."), help="parent folder for douyin-<id>/")
     ap.add_argument("--model", default="turbo")
     ap.add_argument("--language", default="zh")
     ap.add_argument("--prompt", default=DEFAULT_PROMPT, help="Whisper initial prompt")
     a = ap.parse_args()
 
     vid = video_id(a.share)
-    out = a.out or Path(f"douyin-{vid}")
+    out = a.out_dir / f"douyin-{vid}"
     out.mkdir(parents=True, exist_ok=True)
 
     info = video_info(vid)

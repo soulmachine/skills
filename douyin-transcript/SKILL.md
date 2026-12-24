@@ -14,16 +14,20 @@ short link → video id → public iesdouyin.com share page → video with no wa
 ### 1. Run the script
 
 Paste the user's whole share text as one argument; the script finds the URL in it. Run it in the
-background from a fresh folder: a 12-minute video takes about 3 minutes, plus a 1.5 GB model
-download on a host's first run.
+background: a 12-minute video takes about 3 minutes, plus a 1.5 GB model download on a host's
+first run.
 
 ```bash
-mkdir -p /tmp/douyin && cd /tmp/douyin && \
-  ~/.agents/skills/douyin-transcript/scripts/douyin-transcript.py '<share text>'
+~/.agents/skills/douyin-transcript/scripts/douyin-transcript.py --out-dir <DIR> '<share text>'
 ```
 
-Output lands in `/tmp/douyin/douyin-<video id>/`: `video.mp4`, `info.json` (caption `desc`),
-`audio.txt`, and `.srt` / `.vtt` with timestamps. A re-run skips the files already there.
+`<DIR>` is the folder the user names, else `/tmp/douyin`. The script creates it. Output lands in
+`<DIR>/douyin-<video id>/`: `video.mp4`, `info.json` (caption `desc`), `audio.txt`, and `.srt` /
+`.vtt` with timestamps. A re-run skips the files already there.
+
+When the user names a folder on another host (`supermicro:/mnt/hdd01/douyin-transcript`), run
+with `/tmp/douyin`, finish step 2, then `scp -r` the `douyin-<video id>` folder there. Delete the
+local copy only after the SHA-256 of every file matches on both sides.
 
 For a language other than Mandarin, pass `--language` and a matching `--prompt`. When the caption
 names products, people or English terms, add them to `--prompt` (`"以下是普通话的句子，使用简体中文和标点符号。Codex、领英、H1B。"`):
@@ -53,5 +57,5 @@ every sentence reads as natural Chinese or carries a `[?]`.
 
 ### 3. Report
 
-Give the user the cleaned transcript, the folder path, and the caption's title line. Say the files
-are in `/tmp` and may be cleaned up by macOS.
+Give the user the cleaned transcript, the folder path, and the caption's title line. When the
+folder is under `/tmp`, say macOS may clean it up.
