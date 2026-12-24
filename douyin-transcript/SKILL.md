@@ -11,25 +11,26 @@ short link → video id → public iesdouyin.com share page → video with no wa
 
 ## Steps
 
-### 1. Run the script
+### 1. Run the script on supermicro
 
-Paste the user's whole share text as one argument; the script finds the URL in it. Run it in the
-background: a 12-minute video takes about 3 minutes, plus a 1.5 GB model download on a host's
-first run.
+The script runs on supermicro (CPU only, no GPU), and the output lands in
+`/mnt/hdd02/douyin-transcript/douyin-<video id>/` there, unless the user names another folder.
+Pass only the `https://v.douyin.com/…/` URL from the share text, so the remote shell has no
+Chinese text or quotes to parse. Run it in the background: a 12-minute video takes about 6 minutes.
 
 ```bash
-~/.agents/skills/douyin-transcript/scripts/douyin-transcript.py --out-dir <DIR> '<share text>'
+ssh supermicro '~/.agents/skills/douyin-transcript/scripts/douyin-transcript.py \
+  --out-dir /mnt/hdd02/douyin-transcript https://v.douyin.com/XXXX/'
 ```
 
-The destination is the folder the user names, else `supermicro:/mnt/hdd02/douyin-transcript`.
-On supermicro itself, pass that path as `<DIR>`. On any other host, pass `/tmp/douyin`, and after
-step 3 copy the `douyin-<video id>` folder to the destination with `scp -r`; delete the local copy
-only after the SHA-256 of every file matches on both sides. If the host cannot reach supermicro,
-keep the output in `/tmp/douyin` and say so.
+On supermicro itself, drop the `ssh` wrapper. Read and write the output files over `ssh
+supermicro` in steps 2 and 3 (`cat` to read, `cat > file` with a heredoc to write).
 
-The script creates `<DIR>`. Output lands in `<DIR>/douyin-<video id>/`: `video.mp4`, `info.json`
-(caption `desc`), `audio.txt`, and `.srt` / `.vtt` with timestamps. A re-run skips the files
-already there.
+If supermicro is unreachable (a company host, or supermicro is down), run the same command locally
+with `--out-dir /tmp/douyin`, and tell the user where the output is.
+
+Output: `video.mp4`, `info.json` (caption `desc`), `audio.txt`, and `.srt` / `.vtt` with
+timestamps. A re-run skips the files already there.
 
 For a language other than Mandarin, pass `--language` and a matching `--prompt`. When the caption
 names products, people or English terms, add them to `--prompt` (`"以下是普通话的句子，使用简体中文和标点符号。Codex、领英、H1B。"`):
