@@ -1,6 +1,6 @@
 ---
 name: douyin-transcript
-description: Download a Douyin (抖音) video without the watermark and transcribe its speech with Whisper. Use when the user pastes a v.douyin.com link or 复制打开抖音 share text and wants the transcript, 文案, 字幕 or the video file.
+description: Download a Douyin (抖音) video without the watermark and transcribe its speech with Whisper. Use when the user pastes a v.douyin.com link or 复制打开抖音 share text and wants the transcript, 文案, 字幕, a summary (总结) or the video file.
 ---
 
 # Douyin transcript
@@ -26,7 +26,7 @@ first run.
 `.vtt` with timestamps. A re-run skips the files already there.
 
 When the user names a folder on another host (`supermicro:/mnt/hdd01/douyin-transcript`), run
-with `/tmp/douyin`, finish step 2, then `scp -r` the `douyin-<video id>` folder there. Delete the
+with `/tmp/douyin`, finish step 3, then `scp -r` the `douyin-<video id>` folder there. Delete the
 local copy only after the SHA-256 of every file matches on both sides.
 
 For a language other than Mandarin, pass `--language` and a matching `--prompt`. When the caption
@@ -55,7 +55,22 @@ folder: paragraphs, full-width punctuation, and every clear error fixed. Use the
 Fix only what the context makes certain. Mark each guess with `[?]` so the user sees it. Done when
 every sentence reads as natural Chinese or carries a `[?]`.
 
-### 3. Report
+### 3. Summarize
 
-Give the user the cleaned transcript, the folder path, and the caption's title line. When the
+Write `summary.md` in the same folder, in the language the user writes to you:
+
+- **Thesis**: the video's main claim, in one sentence.
+- **Points**: each method, step or lesson the speaker gives, in the video's order, with the concrete
+  details (tools, numbers, dates, examples) that make it usable. Mark a point with its `.srt`
+  start time when the user may want to jump to it.
+- **Offers**: what the speaker promises elsewhere (templates, files, a fan group, a next episode),
+  and where they say it is.
+
+Summarize what the speaker says, with your own view kept out of it. Done when every section of
+the transcript maps to a point, a thesis line or an offer.
+
+### 4. Report
+
+Give the user the summary, the folder path, and the caption's title line. Give the full cleaned
+transcript too when the user asked for the transcript. When the
 folder is under `/tmp`, say macOS may clean it up.
