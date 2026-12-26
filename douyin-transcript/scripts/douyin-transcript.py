@@ -35,7 +35,6 @@ import re
 import subprocess
 import sys
 import urllib.request
-from collections import Counter
 from pathlib import Path
 
 UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148"
@@ -68,6 +67,11 @@ def video_info(vid: str) -> dict:
     # shortcut: "play" instead of "playwm" drops the watermark; unofficial, swap in yt-dlp if Douyin closes it
     play = f"https://aweme.snssdk.com/aweme/v1/play/?video_id={uri.group(1)}&ratio=720p&line=0"
     return {"id": vid, "desc": json.loads(desc.group(1)) if desc else "", "play_url": play}
+
+
+def has_timestamp_pair(tokens: list[int]) -> bool:
+    # ids >= 50364 are timestamps (50364 is <|notimestamps|> in v3, which never appears in output)
+    return any(a >= 50364 and b >= 50364 for a, b in zip(tokens, tokens[1:]))
 
 
 def main() -> None:
@@ -110,13 +114,13 @@ def main() -> None:
                "--temperature_increment_on_fallback", "None", "--output_format", "all",
                "--output_dir", out, "--verbose", "False"]
         subprocess.run(cmd + (["--initial_prompt", a.prompt] if a.prompt else []), check=True)
-        # With a prompt, fast speech can make the model skip timestamps, and a window without them
-        # stops at 224 tokens: the rest of the window is dropped, silently. Redo with no prompt,
-        # which keeps the timestamps and the text; it loses the punctuation, which step 2 restores.
-        per_window = Counter()  # "seek" is the window a segment came from
-        for seg in json.loads((out / "audio.json").read_text())["segments"]:
-            per_window[seg["seek"]] += len(seg["tokens"])
-        if a.prompt and any(n >= 220 for n in per_window.values()):
+        # A window cut off at the token cap is safe when it has timestamps: faster-whisper seeks back
+        # to the last one and decodes the rest again. A window written with no timestamp pair becomes
+        # one segment and is skipped whole, so a long one lost its end. The prompt makes fast speech
+        # do that; redo with no prompt, which keeps the timestamps and the text but not the
+        # punctuation (step 2 restores it).
+        segments = json.loads((out / "audio.json").read_text())["segments"]
+        if a.prompt and any(len(seg["tokens"]) >= 200 and not has_timestamp_pair(seg["tokens"]) for seg in segments):
             print("fast speech hit Whisper's token cap, transcribing again without the prompt", file=sys.stderr)
             subprocess.run(cmd, check=True)
 
