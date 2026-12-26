@@ -1,14 +1,15 @@
 #!/usr/bin/env -S uv run --script
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["openai-whisper==20250625"]
+# dependencies = ["whisper-ctranslate2==0.5.9"]
 #
 # [tool.uv]
 # exclude-newer = "2026-12-24T00:00:00Z"
 # ///
 """Download a Douyin video without the watermark and transcribe it with Whisper.
 
-Usage:  douyin-transcript.py [--out-dir DIR] [--model turbo] [--language zh] [--prompt TEXT] SHARE
+Usage:  douyin-transcript.py [--out-dir DIR] [--model turbo] [--language zh] [--prompt TEXT]
+                             [--threads N] SHARE
 
 SHARE is the text the Douyin app copies ("3.89 复制打开抖音… https://v.douyin.com/XXXX/ …")
 or just the v.douyin.com / douyin.com URL in it. Writes to DIR/douyin-<video id>/ (DIR defaults
@@ -18,15 +19,17 @@ to the current folder, and is created if missing):
   audio.wav   16 kHz mono audio
   audio.txt / .srt / .vtt / .tsv / .json   the Whisper transcript
 
-Deterministic: dependencies resolve as of exclude-newer, Whisper runs on CPU in fp32 at
-temperature 0 with no temperature fallback, so the same audio gives the same text.
+Deterministic: dependencies resolve as of exclude-newer, and whisper-ctranslate2 (faster-whisper)
+runs on CPU in int8 at temperature 0 with no temperature fallback. The same audio gives the same
+text on the same host with the same --threads; a different thread count can change a few words.
 A re-run skips any step whose output file is already there.
 
-Needs uv and ffmpeg on PATH. The first run downloads the Whisper model (turbo is 1.5 GB) to
-~/.cache/whisper. No login or cookies: it reads the public iesdouyin.com share page.
+Needs uv and ffmpeg on PATH. The first run downloads the model (turbo is 1.6 GB) to
+~/.cache/huggingface. No login or cookies: it reads the public iesdouyin.com share page.
 """
 
 import argparse
+import os
 import json
 import re
 import subprocess
@@ -74,6 +77,8 @@ def main() -> None:
     ap.add_argument("--model", default="turbo")
     ap.add_argument("--language", default="zh")
     ap.add_argument("--prompt", default=DEFAULT_PROMPT, help="Whisper initial prompt")
+    # 32 beat 16 and 64 on supermicro (EPYC 7742); more threads got slower
+    ap.add_argument("--threads", type=int, default=min(32, os.cpu_count() or 4))
     a = ap.parse_args()
 
     vid = video_id(a.share)
@@ -99,24 +104,21 @@ def main() -> None:
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", mp4, "-vn", "-ac", "1", "-ar", "16000", wav], check=True)
 
     if not (out / "audio.txt").exists():
-        import whisper  # heavy import (torch), only when needed
-        from whisper.utils import get_writer
-
-        model = whisper.load_model(a.model, device="cpu")
-        opts = dict(language=a.language, initial_prompt=a.prompt or None, temperature=0.0, fp16=False, verbose=None)
-        result = model.transcribe(str(wav), **opts)
-        # Whisper stops at 224 tokens per 30 s window, which silently drops the end of fast speech.
-        # Redo with the full 448-token context, prompting with only the initial prompt to leave room.
-        # Not the default: it makes the subtitle blocks longer.
-        per_window = Counter()  # the cap is per window, and "seek" is the window a segment came from
-        for s in result["segments"]:
-            per_window[s["seek"]] += len(s["tokens"])
-        if any(n >= 220 for n in per_window.values()):
-            print("fast speech hit Whisper's token cap, transcribing again", file=sys.stderr)
-            result = model.transcribe(
-                str(wav), **opts, sample_len=448, condition_on_previous_text=False, carry_initial_prompt=True,
-            )
-        get_writer("all", str(out))(result, str(wav))
+        cli = Path(sys.executable).parent / "whisper-ctranslate2"
+        cmd = [cli, wav, "--model", a.model, "--language", a.language, "--device", "cpu",
+               "--compute_type", "int8", "--threads", str(a.threads), "--temperature", "0",
+               "--temperature_increment_on_fallback", "None", "--output_format", "all",
+               "--output_dir", out, "--verbose", "False"]
+        subprocess.run(cmd + (["--initial_prompt", a.prompt] if a.prompt else []), check=True)
+        # With a prompt, fast speech can make the model skip timestamps, and a window without them
+        # stops at 224 tokens: the rest of the window is dropped, silently. Redo with no prompt,
+        # which keeps the timestamps and the text; it loses the punctuation, which step 2 restores.
+        per_window = Counter()  # "seek" is the window a segment came from
+        for seg in json.loads((out / "audio.json").read_text())["segments"]:
+            per_window[seg["seek"]] += len(seg["tokens"])
+        if a.prompt and any(n >= 220 for n in per_window.values()):
+            print("fast speech hit Whisper's token cap, transcribing again without the prompt", file=sys.stderr)
+            subprocess.run(cmd, check=True)
 
     print(out / "audio.txt")
 

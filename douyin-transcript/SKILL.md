@@ -7,7 +7,8 @@ description: Download a Douyin (抖音) video without the watermark and transcri
 
 `scripts/douyin-transcript.py` (a uv script, needs `uv` and `ffmpeg`) does the deterministic part:
 short link → video id → public iesdouyin.com share page → video with no watermark → 16 kHz audio
-→ Whisper (turbo, CPU, temperature 0). No login or cookies. `--help` lists the options.
+→ whisper-ctranslate2 (turbo, CPU int8, 32 threads, temperature 0). No login or cookies.
+`--help` lists the options. Keep the default `--threads`: another count can change a few words.
 
 ## Steps
 
@@ -16,7 +17,7 @@ short link → video id → public iesdouyin.com share page → video with no wa
 The script runs on supermicro (CPU only, no GPU), and the output lands in
 `/mnt/hdd02/douyin-transcript/douyin-<video id>/` there, unless the user names another folder.
 Pass only the `https://v.douyin.com/…/` URL from the share text, so the remote shell has no
-Chinese text or quotes to parse. Run it in the background: a 12-minute video takes about 6 minutes.
+Chinese text or quotes to parse. Run it in the background: a 12-minute video takes about 3 minutes.
 
 ```bash
 ssh supermicro '~/.agents/skills/douyin-transcript/scripts/douyin-transcript.py \
