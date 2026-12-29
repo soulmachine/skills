@@ -34,6 +34,7 @@ import json
 import re
 import subprocess
 import sys
+import tempfile
 import urllib.request
 from pathlib import Path
 
@@ -74,6 +75,47 @@ def has_timestamp_pair(tokens: list[int]) -> bool:
     return any(a >= 50364 and b >= 50364 for a, b in zip(tokens, tokens[1:]))
 
 
+def speech_gaps(segments: list[dict], speech: list[tuple[float, float]], end: float) -> list[tuple[float, float]]:
+    """Stretches of 1.5 s or more with no segment, where the VAD hears at least 1 s of speech."""
+    gaps, covered = [], 0.0
+    for start, stop in [(s["start"], s["end"]) for s in segments] + [(end, end)]:
+        heard = sum(max(0.0, min(start, b) - max(covered, a)) for a, b in speech)
+        if start - covered >= 1.5 and heard >= 1.0:
+            gaps.append((covered, start))
+        covered = max(covered, stop)
+    return gaps
+
+
+def fill_gaps(out: Path, wav: Path, cmd: list) -> None:
+    """Whisper sometimes ends a window early and skips the rest of it. Transcribe those gaps alone."""
+    from faster_whisper.audio import decode_audio
+    from faster_whisper.vad import get_speech_timestamps
+    from whisper_ctranslate2.writers import get_writer
+
+    audio = decode_audio(str(wav))
+    speech = [(t["start"] / 16000, t["end"] / 16000)
+              for t in get_speech_timestamps(audio, min_silence_duration_ms=500, speech_pad_ms=0)]
+    result = json.loads((out / "audio.json").read_text())
+    gaps = speech_gaps(result["segments"], speech, len(audio) / 16000)
+    if not gaps:
+        return
+    with tempfile.TemporaryDirectory() as tmp:
+        clips = [Path(tmp) / f"gap{i}.wav" for i in range(len(gaps))]
+        for clip, (a, b) in zip(clips, gaps):
+            subprocess.run(["ffmpeg", "-v", "error", "-ss", str(a), "-t", str(b - a), "-i", wav, clip], check=True)
+        subprocess.run([*cmd, *clips, "--output_dir", tmp], check=True, stdout=subprocess.DEVNULL)
+        for clip, (a, b) in zip(clips, gaps):
+            found = json.loads(clip.with_suffix(".json").read_text())["segments"]
+            # Whisper can place a made-up segment past the end of a short clip
+            found = [s | {"start": s["start"] + a, "end": min(s["end"] + a, b)} for s in found if s["start"] < b - a]
+            text = "".join(s["text"] for s in found)
+            print(f"gap {a:.1f}-{b:.1f} s had speech but no text, now: {text or 'STILL EMPTY, check it'}", file=sys.stderr)
+            result["segments"] += found
+    result["segments"].sort(key=lambda s: s["start"])
+    result["text"] = "".join(s["text"] for s in result["segments"])
+    get_writer("all", str(out))(result, str(wav), {"highlight_words": False, "max_line_count": None, "max_line_width": None})
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("share")
@@ -109,20 +151,22 @@ def main() -> None:
 
     if not (out / "audio.txt").exists():
         cli = Path(sys.executable).parent / "whisper-ctranslate2"
-        cmd = [cli, wav, "--model", a.model, "--language", a.language, "--device", "cpu",
+        cmd = [cli, "--model", a.model, "--language", a.language, "--device", "cpu",
                "--compute_type", "int8", "--threads", str(a.threads), "--temperature", "0",
                "--temperature_increment_on_fallback", "None", "--output_format", "all",
-               "--output_dir", out, "--verbose", "False"]
-        subprocess.run(cmd + (["--initial_prompt", a.prompt] if a.prompt else []), check=True)
+               "--verbose", "False"]
+        whole = [*cmd, wav, "--output_dir", out]
+        subprocess.run(whole + (["--initial_prompt", a.prompt] if a.prompt else []), check=True)
         # A window cut off at the token cap is safe when it has timestamps: faster-whisper seeks back
         # to the last one and decodes the rest again. A window written with no timestamp pair becomes
         # one segment and is skipped whole, so a long one lost its end. The prompt makes fast speech
         # do that; redo with no prompt, which keeps the timestamps and the text but not the
-        # punctuation (step 2 restores it).
+        # punctuation (step 3 restores it).
         segments = json.loads((out / "audio.json").read_text())["segments"]
         if a.prompt and any(len(seg["tokens"]) >= 200 and not has_timestamp_pair(seg["tokens"]) for seg in segments):
             print("fast speech hit Whisper's token cap, transcribing again without the prompt", file=sys.stderr)
-            subprocess.run(cmd, check=True)
+            subprocess.run(whole, check=True)
+        fill_gaps(out, wav, cmd)
 
     print(out / "audio.txt")
 

@@ -25,7 +25,7 @@ ssh supermicro '~/.agents/skills/douyin-transcript/scripts/douyin-transcript.py 
 ```
 
 On supermicro itself, drop the `ssh` wrapper. Read and write the output files over `ssh
-supermicro` in steps 2 and 3 (`cat` to read, `cat > file` with a heredoc to write).
+supermicro` in the later steps (`cat` to read, `cat > file` with a heredoc to write).
 
 If supermicro is unreachable (a company host, or supermicro is down), run the same command locally
 with `--out-dir /tmp/douyin`, and tell the user where the output is.
@@ -41,11 +41,32 @@ Done when `audio.txt` exists. If the script exits with "no play_addr" or "downlo
 the video is private or deleted, or Douyin changed the endpoint: tell the user, and try `yt-dlp`
 only if they ask.
 
-### 2. Clean the transcript
+The script finds stretches with speech but no text, transcribes them again and prints each one as
+`gap A-B s`. It cannot see a few words lost where two 30-second windows meet: step 3 catches those.
 
-Raw Whisper text has homophone errors. Rewrite `audio.txt` into `transcript.md` in the same
-folder: paragraphs, full-width punctuation, and every clear error fixed. Use the caption in
-`info.json` as context for names and topics. Errors seen before:
+### 2. Read the burned-in subtitles
+
+Most Douyin videos have subtitles in the picture. Run this on the same host, after step 1:
+
+```bash
+~/.agents/skills/douyin-transcript/scripts/subtitle-ocr.py <folder>/video.mp4
+```
+
+It writes `subtitles.txt` (`seconds<TAB>text`) in the same folder; a 20-minute video takes about 2
+minutes. Exit code 3 means the video has no burned-in subtitles: go on with `audio.txt` alone.
+
+### 3. Clean the transcript
+
+Rewrite `audio.txt` into `transcript.md` in the same folder: paragraphs, full-width punctuation, and
+every clear error fixed. Compare it with `subtitles.txt` from start to end:
+
+- The subtitles have a sentence that Whisper lacks: add it.
+- They disagree on a word: the subtitles are usually right on names, terms and numbers. OCR has its
+  own errors (儿百 for 几百), and creators mask some words (报S for 报税, BX for 保险): write the word
+  the speech has.
+- `subtitles.txt` skips a stretch, or has a line of garbled Latin text from the picture: use Whisper.
+
+Use the caption in `info.json` as context for names and topics. Whisper errors seen before:
 
 | Whisper wrote | Meant |
 |---|---|
@@ -56,12 +77,12 @@ folder: paragraphs, full-width punctuation, and every clear error fixed. Use the
 | Cainbus, Server Molar | CAN bus, servo motor |
 | 事业 (in 失业 context) | 失业 |
 
-Fix only what the context makes certain. Mark each guess with `[?]` so the user sees it. Done when
-every sentence reads as natural Chinese or carries a `[?]`.
+Fix only what the subtitles or the context make certain. Mark each guess with `[?]` so the user sees
+it. Done when every line of `subtitles.txt` that is speech is in the transcript, and every sentence reads as natural Chinese or carries a `[?]`.
 
-### 3. Summarize (optional)
+### 4. Summarize (optional)
 
-Only when the user asks for a summary, 总结, the key points or the method; otherwise go to step 4.
+Only when the user asks for a summary, 总结, the key points or the method; otherwise go to step 5.
 Write `summary.md` in the same folder, in the language the user writes to you:
 
 - **Thesis**: the video's main claim, in one sentence.
@@ -74,9 +95,9 @@ Write `summary.md` in the same folder, in the language the user writes to you:
 Summarize what the speaker says, with your own view kept out of it. Done when every section of
 the transcript maps to a point, a thesis line or an offer.
 
-### 4. Report
+### 5. Report
 
-Give the user the cleaned transcript (and the summary, if step 3 ran), the folder path, and the
+Give the user the cleaned transcript (and the summary, if step 4 ran), the folder path, and the
 caption's title line. When only a summary was asked for, give the summary and point to
 `transcript.md`. When the
 output stayed under `/tmp`, say the OS may clean it up.
