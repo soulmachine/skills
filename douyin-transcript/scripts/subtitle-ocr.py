@@ -54,25 +54,27 @@ def frames(video: str, vf: str, height: int) -> np.ndarray:
     return np.frombuffer(raw, np.uint8).reshape(-1, height, WIDTH, 3)
 
 
-def centered(left: float, right: float) -> bool:
-    return abs((left + right) / 2 - 0.5) < 0.04
+def centered(left: float, right: float, center: float, slack: float = 0.04) -> bool:
+    return abs((left + right) / 2 - center) < slack
 
 
 def similar(a: str, b: str) -> bool:
     return SequenceMatcher(None, a.lower(), b.lower()).ratio() > 0.8
 
 
-def find_line(pages: list) -> tuple[float, float] | None:
-    """(y center, text height) of the subtitle line, or None."""
-    boxes = [(y, h, t) for page in pages for l, r, y, h, t in page if centered(l, r) and len(t) > 1]
+def find_line(pages: list) -> tuple[float, float, float] | None:
+    """(y center, text height, x center) of the subtitle line, or None."""
+    # some creators center their subtitles on a column that is not the middle of the picture
+    boxes = [(y, h, t, (l + r) / 2) for page in pages for l, r, y, h, t in page if centered(l, r, 0.5, 0.1) and len(t) > 1]
     best, texts = [], 0
-    for y, h, _ in boxes:
-        near = [b for b in boxes if abs(b[0] - y) < h / 2 and 0.7 < b[1] / h < 1.4]
-        if len({t for _, _, t in near}) > texts:
-            best, texts = near, len({t for _, _, t in near})
+    for y, h, _, x in boxes:
+        near = [b for b in boxes if abs(b[0] - y) < h / 2 and 0.7 < b[1] / h < 1.4 and abs(b[3] - x) < 0.04]
+        if len({b[2] for b in near}) > texts:
+            best, texts = near, len({b[2] for b in near})
     if texts < max(3, len(pages) * 0.4):
         return None
-    return float(np.median([b[0] for b in best])), float(np.median([b[1] for b in best]))
+    y, h, x = (float(np.median([b[i] for b in best])) for i in (0, 1, 3))
+    return y, h, x
 
 
 def main() -> None:
@@ -91,7 +93,7 @@ def main() -> None:
         if not line:
             print("no burned-in subtitles found", file=sys.stderr)
             sys.exit(3)
-        y, size = line
+        y, size, x = line
         band = round(size * 2.2 / 2) * 2
         top = int(min(max(0, y - band / 2), height - band))
         strips = frames(video, f"fps={FPS},scale={WIDTH}:{height},crop={WIDTH}:{band}:0:{top}", band)
@@ -103,8 +105,8 @@ def main() -> None:
         for i, row in zip(keep, rows):
             # text of the subtitle's size on its line; anything else is the picture behind it
             row = [b for b in row if abs(b[2] - (y - top)) < size / 2 and 0.6 < b[3] / size < 1.5]
-            if row and not centered(row[0][0], row[-1][1]):
-                row = [b for b in row if centered(b[0], b[1])]
+            if row and not centered(row[0][0], row[-1][1], x):
+                row = [b for b in row if centered(b[0], b[1], x)]
             text = " ".join(b[4] for b in row)
             if not text:
                 continue
