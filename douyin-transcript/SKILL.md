@@ -80,10 +80,9 @@ Use the caption in `info.json` as context for names and topics. Whisper errors s
 Fix only what the subtitles or the context make certain. Mark each guess with `[?]` so the user sees
 it. Done when every line of `subtitles.txt` that is speech is in the transcript, and every sentence reads as natural Chinese or carries a `[?]`.
 
-### 4. Summarize (optional)
+### 4. Summarize
 
-Only when the user asks for a summary, 总结, the key points or the method; otherwise go to step 5.
-Write `summary.md` in the same folder, in the language the user writes to you:
+Write `summary.md` in the same folder for every video, in the language the user writes to you:
 
 - **Thesis**: the video's main claim, in one sentence.
 - **Points**: each method, step or lesson the speaker gives, in the video's order, with the concrete
@@ -97,7 +96,7 @@ the transcript maps to a point, a thesis line or an offer.
 
 ### 5. Report
 
-Give the user the cleaned transcript (and the summary, if step 4 ran), the folder path, and the
+Give the user the summary, the cleaned transcript, the folder path, and the
 caption's title line. When only a summary was asked for, give the summary and point to
 `transcript.md`. When the
 output stayed under `/tmp`, say the OS may clean it up.
